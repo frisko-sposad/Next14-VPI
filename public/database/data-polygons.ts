@@ -2235,9 +2235,9 @@ export const polygonsData = [
       size: '',
       religion: 'Многобожие',
       overlord: 'Драйленды',
-      owner: 'Драйленды',
+      owner: 'Мартеллы',
     },
-    color: '#660000',
+    color: '#ffea00',
     latlngs: [
       { lat: 74.4256797613557, lng: -52.03125 },
       { lat: 75.18565326345549, lng: -56.953125 },
