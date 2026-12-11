@@ -3604,9 +3604,9 @@ export const polygonsData = [
       size: '',
       religion: 'Старые боги',
       overlord: 'Толанды',
-      owner: 'Айронвуды',
+      owner: 'Ройнары',
     },
-    color: '#660099',
+    color: '#ffffff',
     latlngs: [
       { lat: 79.11344332056433, lng: -24.741210937500004 },
       { lat: 79.86652372135563, lng: -25.224609375000004 },
