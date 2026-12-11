@@ -155,42 +155,18 @@ function getDistanceAttackBonus(
 
   // console.log(flank[0].squadFlank + currentRow);
 
-  if (
-    flankDef[0].squadFlank == 'defence' &&
-    flankAttack[0].squadFlank !== 'center'
-  ) {
-    for (let row = currentRow - 1; row > 0; row--) {
-      if (flankDef[row].squadUnit.bow) {
-        // console.log(flankDef[0].squadFlank + '--- ' + currentRow);
-        const { squadNumber, size, distanceAttack } = flankDef[row].squadUnit;
-
-        if (squadNumber > remainsSizeArcher / size) {
-          remainsSizeArcher = Math.round(remainsSizeArcher / size);
-          archerNumber = remainsSizeArcher;
-          bonus = bonus + archerNumber * distanceAttack;
-          break;
-        } else {
-          remainsSizeArcher = (remainsSizeArcher / size - squadNumber) * size;
-          archerNumber = squadNumber;
-          bonus = bonus + archerNumber * distanceAttack;
-        }
-      }
-    }
-  } else {
-    for (let row = currentRow + 1; row < 5; row++) {
-      if (flankDef[row].squadUnit.bow) {
-        // console.log(flankDef[0].squadFlank + '--- ' + currentRow);
-        const { squadNumber, size, distanceAttack } = flankDef[row].squadUnit;
-        if (squadNumber > remainsSizeArcher / size) {
-          remainsSizeArcher = Math.round(remainsSizeArcher / size);
-          archerNumber = remainsSizeArcher;
-          bonus = bonus + archerNumber * distanceAttack;
-          break;
-        } else {
-          remainsSizeArcher = (remainsSizeArcher / size - squadNumber) * size;
-          archerNumber = squadNumber;
-          bonus = bonus + archerNumber * distanceAttack;
-        }
+  for (let row = currentRow + 1; row < 5; row++) {
+    if (flankDef[row].squadUnit.bow) {
+      const { squadNumber, size, distanceAttack } = flankDef[row].squadUnit;
+      if (squadNumber > remainsSizeArcher / size) {
+        remainsSizeArcher = Math.round(remainsSizeArcher / size);
+        archerNumber = remainsSizeArcher;
+        bonus = bonus + archerNumber * distanceAttack;
+        break;
+      } else {
+        remainsSizeArcher = (remainsSizeArcher / size - squadNumber) * size;
+        archerNumber = squadNumber;
+        bonus = bonus + archerNumber * distanceAttack;
       }
     }
   }

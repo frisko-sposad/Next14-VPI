@@ -253,15 +253,15 @@ export function battle(unitData: ParseData): {
             flankFight(
               player1.defence,
               player2.right,
-              flankRows1.defenceReverse,
+              flankRows1.defence,
               flankRows2.right,
               round,
               Flank.defence,
               Flank.right,
-              Direction.inReverse,
+              Direction.inOrder,
               Direction.inOrder,
             );
-          flankRows1.defenceReverse = defenceFlank1;
+          flankRows1.defence = defenceFlank1;
           flankRows2.right = rightFlank2;
           if (defenceFlank1 === 5) {
             centerFightPlase = FightPlace.notSet;
@@ -277,15 +277,15 @@ export function battle(unitData: ParseData): {
               player1.right,
               player2.defence,
               flankRows1.right,
-              flankRows2.defenceReverse,
+              flankRows2.defence,
               round,
               Flank.right,
               Flank.defence,
               Direction.inOrder,
-              Direction.inReverse,
+              Direction.inOrder,
             );
           flankRows1.right = rightFlank1;
-          flankRows2.defenceReverse = defenceFlank2;
+          flankRows2.defence = defenceFlank2;
           if (defenceFlank2 === 5) {
             centerFightPlase = FightPlace.notSet;
             rightFightPlase = FightPlace.notSet;
@@ -321,15 +321,15 @@ export function battle(unitData: ParseData): {
             flankFight(
               player1.defence,
               player2.left,
-              flankRows1.defenceReverse,
+              flankRows1.defence,
               flankRows2.left,
               round,
               Flank.defence,
               Flank.left,
-              Direction.inReverse,
+              Direction.inOrder,
               Direction.inOrder,
             );
-          flankRows1.defenceReverse = defenceFlank1;
+          flankRows1.defence = defenceFlank1;
           flankRows2.left = leftFlank2;
           if (defenceFlank1 === 5) {
             centerFightPlase = FightPlace.notSet;
@@ -345,15 +345,15 @@ export function battle(unitData: ParseData): {
               player1.left,
               player2.defence,
               flankRows1.left,
-              flankRows2.defenceReverse,
+              flankRows2.defence,
               round,
               Flank.left,
               Flank.defence,
               Direction.inOrder,
-              Direction.inReverse,
+              Direction.inOrder,
             );
           flankRows1.left = leftFlank1;
-          flankRows2.defenceReverse = defenceFlank2;
+          flankRows2.defence = defenceFlank2;
           if (defenceFlank2 === 5) {
             centerFightPlase = FightPlace.notSet;
             rightFightPlase = FightPlace.notSet;
