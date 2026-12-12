@@ -6,6 +6,9 @@ import { Hero } from '@/public/database/heroes-data';
 import { Weapon } from '@/public/database/units-data';
 import { Direction, Flank, FlankRow, squadUnit } from './battle';
 
+// Инженерные юниты (40 — Волчья Яма, 41 — Деревянный Щит): не получают бонус атаки от командира и стен
+const NO_ATTACK_BONUS_IDS = new Set([40, 41]);
+
 function getAttackBonus(
   unit1: squadUnit,
   unit2: squadUnit,
@@ -72,12 +75,20 @@ function getAttackBonus(
   const attackOnCavalryBonus1 = unit2.horse && horseManBonus1;
   const attackOnCavalryBonus2 = unit1.horse && horseManBonus2;
 
+  // для щитов и ям не прибавляем атаку командира и стен
+  const baseAttack1 = NO_ATTACK_BONUS_IDS.has(unit1.id)
+    ? unit1.attack
+    : unit1.attack + hero1.attackBonus + attackBonus1;
+  const baseAttack2 = NO_ATTACK_BONUS_IDS.has(unit2.id)
+    ? unit2.attack
+    : unit2.attack + hero2.attackBonus + attackBonus2;
+
   // суммарная атака, если нет бонуса против конницы то действует бонус против оружия
   const attack1 =
-    (unit1.attack + hero1.attackBonus + attackBonus1) *
+    baseAttack1 *
     (attackOnCavalryBonus1 ? attackOnCavalryBonus1 : weaponBonus1);
   const attack2 =
-    (unit2.attack + hero2.attackBonus + attackBonus2) *
+    baseAttack2 *
     (attackOnCavalryBonus2 ? attackOnCavalryBonus2 : weaponBonus2);
 
   return { attack1, attack2 };
@@ -238,7 +249,6 @@ export function fight(
 }
 
 let status = 'То что не должно выводиться';
-let status_victory = '';
 
 function getIsFight(
   number1: number,
@@ -262,10 +272,16 @@ function getIsFight(
   moralityFortification1: number,
   moralityFortification2: number,
 ) {
-  const allMorality1 = morality1 + moralityBonus1 + moralityFortification1;
-  const allMorality2 = morality2 + moralityBonus2 + moralityFortification2;
+  // Мораль ограничена максимумом 100
+  const allMorality1 = Math.min(
+    100,
+    morality1 + moralityBonus1 + moralityFortification1,
+  );
+  const allMorality2 = Math.min(
+    100,
+    morality2 + moralityBonus2 + moralityFortification2,
+  );
 
-  status_victory = '';
   status = 'Идёт бой';
   let isFight = true;
 
@@ -279,51 +295,18 @@ function getIsFight(
       direction1 === Direction.inOrder ? row1++ : row1--;
       direction2 === Direction.inOrder ? row2++ : row2--;
     } else {
-      if (
-        isEmptyOrFled1 &&
-        flankName1 == 'defence' &&
-        direction1 === Direction.inOrder &&
-        row1 == 4
-      ) {
-        status_victory = ` Победа игрока 2 в битве! центр`;
-      }
-      if (
-        isEmptyOrFled1 &&
-        flankName1 == 'defence' &&
-        direction1 == Direction.inReverse &&
-        row1 == 0
-      ) {
-        status_victory = ` Победа игрока 2 в битве! реверс`;
-      }
-      if (
-        isEmptyOrFled2 &&
-        flankName2 == 'defence' &&
-        direction2 === Direction.inOrder &&
-        row2 == 4
-      ) {
-        status_victory = ` Победа игрока 1 в битве! центр`;
-      }
-      if (
-        isEmptyOrFled2 &&
-        flankName2 == 'defence' &&
-        direction2 == Direction.inReverse &&
-        row2 == 0
-      ) {
-        status_victory = ` Победа игрока 1 в битве! реверс`;
-      }
-
       if (isEmptyOrFled1) {
         status =
-          (number1 === 0
-            ? `Войск игрока 1 не обнаружено.`
-            : `${name1} игрока 1 уже отступили.`) + status_victory;
+          number1 === 0
+            ? 'Войск игрока 1 не обнаружено.'
+            : `${name1} игрока 1 уже отступили.`;
         direction1 === Direction.inOrder ? row1++ : row1--;
       }
       if (isEmptyOrFled2) {
         status =
-          (number2 === 0
+          number2 === 0
             ? 'Войск игрока 2 не обнаружено.'
-            : `${name2} игрока 2 уже отступили.`) + status_victory;
+            : `${name2} игрока 2 уже отступили.`;
         direction2 === Direction.inOrder ? row2++ : row2--;
       }
     }
@@ -334,40 +317,12 @@ function getIsFight(
     if (superior1 || superior2) {
       isFight = false;
       if (superior1) {
-        if (
-          flankName1 == 'defence' &&
-          direction1 === Direction.inOrder &&
-          row1 == 4
-        ) {
-          status_victory = ` Победа игрока 2 в битве! центр`;
-        }
-        if (
-          flankName1 == 'defence' &&
-          direction1 == Direction.inReverse &&
-          row1 == 0
-        ) {
-          status_victory = ` Победа игрока 2 в битве! реверс`;
-        }
-        status = 'Численный перевес у Игрока 2.' + status_victory;
+        status = 'Численный перевес у Игрока 2.';
         direction1 === Direction.inOrder ? row1++ : row1--;
         ready1 = false;
       }
       if (superior2) {
-        if (
-          flankName2 == 'defence' &&
-          direction2 === Direction.inOrder &&
-          row2 == 4
-        ) {
-          status_victory = ` Победа игрока 1 в битве! центр`;
-        }
-        if (
-          flankName2 == 'defence' &&
-          direction2 == Direction.inReverse &&
-          row2 == 0
-        ) {
-          status_victory = ` Победа игрока 1 в битве! реверс`;
-        }
-        status = 'Численный перевес у Игрока 1.' + status_victory;
+        status = 'Численный перевес у Игрока 1.';
         direction2 === Direction.inOrder ? row2++ : row2--;
         ready2 = false;
       }
@@ -376,48 +331,20 @@ function getIsFight(
       const moral2 = alive2 <= (number2 * (100 - allMorality2)) / 100;
 
       if (moral1 && !moral2) {
-        if (
-          flankName1 == 'defence' &&
-          direction1 === Direction.inOrder &&
-          row1 == 4
-        ) {
-          status_victory = ` Победа игрока 2 в битве! центр`;
-        }
-        if (
-          flankName1 == 'defence' &&
-          direction1 == Direction.inReverse &&
-          row1 == 0
-        ) {
-          status_victory = ` Победа игрока 2 в битве! реверс`;
-        }
-        status = `${name1} игрока 1 отступают.` + status_victory;
+        status = `${name1} игрока 1 отступают.`;
         direction1 === Direction.inOrder ? row1++ : row1--;
         isFight = false;
         ready1 = false;
       }
       if (moral2 && !moral1) {
-        if (
-          flankName2 == 'defence' &&
-          direction2 === Direction.inOrder &&
-          row2 == 4
-        ) {
-          status_victory = ` Победа игрока 1 в битве! центр`;
-        }
-        if (
-          flankName2 == 'defence' &&
-          direction2 == Direction.inReverse &&
-          row2 == 0
-        ) {
-          status_victory = ` Победа игрока 1 в битве! реверс`;
-        }
-        status = `${name2} игрока 2 отступают.` + status_victory;
+        status = `${name2} игрока 2 отступают.`;
         direction2 === Direction.inOrder ? row2++ : row2--;
         isFight = false;
         ready2 = false;
       }
 
       if (moral1 && moral2) {
-        status = `Оба отряда отступают.`;
+        status = 'Оба отряда отступают.';
         direction1 === Direction.inOrder ? row1++ : row1--;
         direction2 === Direction.inOrder ? row2++ : row2--;
         isFight = false;

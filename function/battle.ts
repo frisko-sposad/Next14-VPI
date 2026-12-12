@@ -88,8 +88,21 @@ export function battle(unitData: ParseData): {
   let rightFightPlase = FightPlace.front;
   let leftFightPlase = FightPlace.front;
   let centerFightPlase = FightPlace.front;
+  let isBattleOver = false;
 
   const { player1, player2 } = unitData;
+
+  function finishBattle(winner: 1 | 2, reason: 'центр' | 'реверс') {
+    isBattleOver = true;
+    centerFightPlase = FightPlace.notSet;
+    rightFightPlase = FightPlace.notSet;
+    leftFightPlase = FightPlace.notSet;
+
+    const lastLog = logsData[logsData.length - 1];
+    if (lastLog && !lastLog.status.includes('Победа игрока')) {
+      lastLog.status = `${lastLog.status} Победа игрока ${winner} в битве! ${reason}`;
+    }
+  }
 
   function flankFight(
     flankData1: [FlankRow],
@@ -156,6 +169,8 @@ export function battle(unitData: ParseData): {
   }
 
   for (let round = 1; round <= roundNumber; round++) {
+    if (isBattleOver) break;
+
     // center (атакует тыл с 1-го по 5-й ряд: 0 -> 4)
     switch (centerFightPlase) {
       case FightPlace.front:
@@ -194,10 +209,8 @@ export function battle(unitData: ParseData): {
             );
           flankRows1.defence = defenceFlank1;
           flankRows2.center = centerFlank2;
-          if (defenceFlank1 === 5) {
-            centerFightPlase = FightPlace.notSet;
-            rightFightPlase = FightPlace.notSet;
-            leftFightPlase = FightPlace.notSet;
+          if (flankRows1.defence > flankRows1.defenceReverse) {
+            finishBattle(2, 'центр');
           }
         }
         break;
@@ -217,14 +230,14 @@ export function battle(unitData: ParseData): {
             );
           flankRows1.center = centerFlank1;
           flankRows2.defence = defenceFlank2;
-          if (defenceFlank2 === 5) {
-            centerFightPlase = FightPlace.notSet;
-            rightFightPlase = FightPlace.notSet;
-            leftFightPlase = FightPlace.notSet;
+          if (flankRows2.defence > flankRows2.defenceReverse) {
+            finishBattle(1, 'центр');
           }
         }
         break;
     }
+
+    if (isBattleOver) break;
 
     // right (атакует тыл с 5-го по 1-й ряд: 4 -> 0)
     switch (rightFightPlase) {
@@ -263,10 +276,8 @@ export function battle(unitData: ParseData): {
             );
           flankRows1.defenceReverse = defenceFlank1;
           flankRows2.right = rightFlank2;
-          if (defenceFlank1 === -1) {
-            centerFightPlase = FightPlace.notSet;
-            rightFightPlase = FightPlace.notSet;
-            leftFightPlase = FightPlace.notSet;
+          if (flankRows1.defence > flankRows1.defenceReverse) {
+            finishBattle(2, 'реверс');
           }
         }
         break;
@@ -286,14 +297,14 @@ export function battle(unitData: ParseData): {
             );
           flankRows1.right = rightFlank1;
           flankRows2.defenceReverse = defenceFlank2;
-          if (defenceFlank2 === -1) {
-            centerFightPlase = FightPlace.notSet;
-            rightFightPlase = FightPlace.notSet;
-            leftFightPlase = FightPlace.notSet;
+          if (flankRows2.defence > flankRows2.defenceReverse) {
+            finishBattle(1, 'реверс');
           }
         }
         break;
     }
+
+    if (isBattleOver) break;
 
     // left (атакует тыл с 5-го по 1-й ряд: 4 -> 0)
     switch (leftFightPlase) {
@@ -332,10 +343,8 @@ export function battle(unitData: ParseData): {
             );
           flankRows1.defenceReverse = defenceFlank1;
           flankRows2.left = leftFlank2;
-          if (defenceFlank1 === -1) {
-            centerFightPlase = FightPlace.notSet;
-            rightFightPlase = FightPlace.notSet;
-            leftFightPlase = FightPlace.notSet;
+          if (flankRows1.defence > flankRows1.defenceReverse) {
+            finishBattle(2, 'реверс');
           }
         }
         break;
@@ -355,10 +364,8 @@ export function battle(unitData: ParseData): {
             );
           flankRows1.left = leftFlank1;
           flankRows2.defenceReverse = defenceFlank2;
-          if (defenceFlank2 === -1) {
-            centerFightPlase = FightPlace.notSet;
-            rightFightPlase = FightPlace.notSet;
-            leftFightPlase = FightPlace.notSet;
+          if (flankRows2.defence > flankRows2.defenceReverse) {
+            finishBattle(1, 'реверс');
           }
         }
         break;

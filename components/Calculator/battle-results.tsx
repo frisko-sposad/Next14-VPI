@@ -91,14 +91,14 @@ function summarizeArmy(player?: FlankData): ArmySummary {
 }
 
 function calculateTrophies(loser?: FlankData): TrophiesSummary {
-  let humanLosses = 0;
+  let rawHumanLosses = 0;
   let totalSilver = 0;
 
   if (!loser) {
     return { slaves: 0, silver: 0 };
   }
 
-  const lossesByUnitId: Record<number, number> = {};
+  const statsByUnitId: Record<number, { start: number; alive: number }> = {};
   const flanks: (keyof FlankData)[] = ['center', 'right', 'left', 'defence'];
 
   for (const flankKey of flanks) {
@@ -107,26 +107,35 @@ function calculateTrophies(loser?: FlankData): TrophiesSummary {
 
     for (const row of rows) {
       const unit = row?.squadUnit;
-      if (!unit || !unit.squadLosses) continue;
+      if (!unit || !unit.squadNumber) continue;
 
-      const losses = Number(unit.squadLosses) || 0;
-      if (losses <= 0) continue;
+      const start = Number(unit.squadNumber) || 0;
+      const alive = Number(unit.squadAlive) || 0;
+      if (start <= 0) continue;
 
-      lossesByUnitId[unit.id] = (lossesByUnitId[unit.id] || 0) + losses;
+      if (!statsByUnitId[unit.id]) {
+        statsByUnitId[unit.id] = { start: 0, alive: 0 };
+      }
+      statsByUnitId[unit.id].start += start;
+      statsByUnitId[unit.id].alive += alive;
     }
   }
 
-  for (const [idStr, rawLosses] of Object.entries(lossesByUnitId)) {
+  for (const [idStr, stats] of Object.entries(statsByUnitId)) {
     const unitId = Number(idStr);
     const baseUnit = UNITS_BY_ID[unitId];
     if (!baseUnit) continue;
 
-    // Округляем число убитых юнитов вниз до целого
-    const wholeLosses = Math.floor(rawLosses);
-
+    // Для рабов суммируем точные потери всех людей (без щитов и ям)
+    const rawLosses = Math.max(0, stats.start - stats.alive);
     if (!NON_HUMAN_IDS.has(unitId)) {
-      humanLosses += wholeLosses;
+      rawHumanLosses += rawLosses;
     }
+
+    // Для серебра округляем выживших вверх до целого
+    const wholeAlive = Math.ceil(stats.alive);
+    const wholeLosses = Math.max(0, stats.start - wholeAlive);
+    if (wholeLosses <= 0) continue;
 
     const resourcesCost =
       (baseUnit.iron || 0) +
@@ -140,8 +149,10 @@ function calculateTrophies(loser?: FlankData): TrophiesSummary {
     totalSilver += wholeLosses * silverPerUnit;
   }
 
+  const cleanHumanLosses = Number(rawHumanLosses.toFixed(2));
+
   return {
-    slaves: Math.floor(humanLosses / 2),
+    slaves: Math.ceil(cleanHumanLosses / 2),
     silver: Math.floor(totalSilver),
   };
 }
