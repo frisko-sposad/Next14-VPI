@@ -16,17 +16,6 @@ function getAttackBonus(
   fortification1: Fortification,
   fortification2: Fortification,
 ) {
-  // проверяем какое оружие у врага и даём бонус против этого оружия
-  // const weaponBonus1 =
-  //   unit2.weapon === Weapon.sword
-  //     ? unit1.attackSwordsman * hero1.attackSwordsman
-  //     : unit1.attackSpearman * hero1.attackSpearman;
-  // const weaponBonus2 =
-  //   unit1.weapon === Weapon.sword
-  //     ? unit2.attackSwordsman * hero2.attackSwordsman
-  //     : unit2.attackSpearman * hero2.attackSpearman;
-  // const attackSwordsman1 = fortification1 ? fortification1.attackSwordsman : 1;
-
   const {
     attackSwordsman: attackSwordsman1 = 1,
     defenseSword: defenseSword1 = 1,
@@ -121,7 +110,6 @@ function getLosses(
   distanceAttackBonus2: number,
 ) {
   // расчёт потерь с 2 знаками после запятой
-
   let lossesPlayer1 =
     Math.floor(
       (((attack2 * fightSize) / unit1.size + distanceAttackBonus2) /
@@ -147,25 +135,27 @@ function getDistanceAttackBonus(
   flankAttack: [FlankRow],
   currentRow: number,
   fightSize: number,
+  direction: Direction,
 ) {
-  // расчёт лучников
+  // расчёт лучников с учётом направления атаки и только для живых/не сбежавших отрядов
   let remainsSizeArcher = fightSize;
   let archerNumber = 0;
   let bonus = 0;
 
-  // console.log(flank[0].squadFlank + currentRow);
+  const step = direction === Direction.inOrder ? 1 : -1;
 
-  for (let row = currentRow + 1; row < 5; row++) {
-    if (flankDef[row].squadUnit.bow) {
-      const { squadNumber, size, distanceAttack } = flankDef[row].squadUnit;
-      if (squadNumber > remainsSizeArcher / size) {
+  for (let row = currentRow + step; row >= 0 && row < 5; row += step) {
+    const unit = flankDef[row].squadUnit;
+    if (unit.bow && unit.ready && unit.squadAlive > 0) {
+      const { squadAlive, size, distanceAttack } = unit;
+      if (squadAlive > remainsSizeArcher / size) {
         remainsSizeArcher = Math.round(remainsSizeArcher / size);
         archerNumber = remainsSizeArcher;
         bonus = bonus + archerNumber * distanceAttack;
         break;
       } else {
-        remainsSizeArcher = (remainsSizeArcher / size - squadNumber) * size;
-        archerNumber = squadNumber;
+        remainsSizeArcher = (remainsSizeArcher / size - squadAlive) * size;
+        archerNumber = squadAlive;
         bonus = bonus + archerNumber * distanceAttack;
       }
     }
@@ -183,6 +173,8 @@ export function fight(
   number2: number,
   place1: Flank,
   place2: Flank,
+  direction1: Direction,
+  direction2: Direction,
 ) {
   const {
     squadUnit: squad1,
@@ -195,9 +187,6 @@ export function fight(
     squadFortification: fortification2,
   } = flank2[row2];
 
-  // const squadNumber1 = Number(currentUnitsFlank1 ? currentUnitsFlank1 : squad1.squadNumber);
-  // const squadNumber2 = Number(currentUnitsFlank2 ? currentUnitsFlank2 : squad2.squadNumber);
-
   const fightSize = getFightSize(number1, number2, squad1, squad2);
 
   const distanceAttackBonus1 = getDistanceAttackBonus(
@@ -205,12 +194,14 @@ export function fight(
     flank2,
     row1,
     fightSize,
+    direction1,
   );
   const distanceAttackBonus2 = getDistanceAttackBonus(
     flank2,
     flank1,
     row2,
     fightSize,
+    direction2,
   );
 
   const { attack1, attack2 } = getAttackBonus(
@@ -277,15 +268,19 @@ function getIsFight(
   status_victory = '';
   status = 'Идёт бой';
   let isFight = true;
-  if (number1 === 0 || number2 === 0) {
+
+  const isEmptyOrFled1 = number1 === 0 || !ready1;
+  const isEmptyOrFled2 = number2 === 0 || !ready2;
+
+  if (isEmptyOrFled1 || isEmptyOrFled2) {
     isFight = false;
-    if (number1 === 0 && number2 === 0) {
+    if (isEmptyOrFled1 && isEmptyOrFled2) {
       status = 'Войск не обнаружено.';
       direction1 === Direction.inOrder ? row1++ : row1--;
       direction2 === Direction.inOrder ? row2++ : row2--;
     } else {
       if (
-        number1 == 0 &&
+        isEmptyOrFled1 &&
         flankName1 == 'defence' &&
         direction1 === Direction.inOrder &&
         row1 == 4
@@ -293,15 +288,15 @@ function getIsFight(
         status_victory = ` Победа игрока 2 в битве! центр`;
       }
       if (
-        number1 === 0 &&
+        isEmptyOrFled1 &&
         flankName1 == 'defence' &&
         direction1 == Direction.inReverse &&
         row1 == 0
       ) {
-        status_victory = `Победа игрока 2 в битве! реверс1`;
+        status_victory = ` Победа игрока 2 в битве! реверс`;
       }
       if (
-        number2 == 0 &&
+        isEmptyOrFled2 &&
         flankName2 == 'defence' &&
         direction2 === Direction.inOrder &&
         row2 == 4
@@ -309,69 +304,69 @@ function getIsFight(
         status_victory = ` Победа игрока 1 в битве! центр`;
       }
       if (
-        number2 === 0 &&
+        isEmptyOrFled2 &&
         flankName2 == 'defence' &&
         direction2 == Direction.inReverse &&
         row2 == 0
       ) {
-        status_victory = `Победа игрока 1 в битве! реверс2`;
+        status_victory = ` Победа игрока 1 в битве! реверс`;
       }
 
-      // Войска не обнаружены
-      if (number1 === 0) {
-        status = `Войск игрока 1 не обнаружено.` + status_victory;
+      if (isEmptyOrFled1) {
+        status =
+          (number1 === 0
+            ? `Войск игрока 1 не обнаружено.`
+            : `${name1} игрока 1 уже отступили.`) + status_victory;
         direction1 === Direction.inOrder ? row1++ : row1--;
       }
-      if (number2 === 0) {
-        status = 'Войск игрока 2 не обнаружено.' + status_victory;
+      if (isEmptyOrFled2) {
+        status =
+          (number2 === 0
+            ? 'Войск игрока 2 не обнаружено.'
+            : `${name2} игрока 2 уже отступили.`) + status_victory;
         direction2 === Direction.inOrder ? row2++ : row2--;
       }
     }
   } else {
-    if (
-      number1 === 0 &&
-      flankName1 == 'defence' &&
-      direction1 === Direction.inOrder &&
-      row1 == 4
-    ) {
-      status_victory = ` Победа игрока 2 в битве! центр`;
-    }
-    if (
-      number1 === 0 &&
-      flankName1 == 'defence' &&
-      direction1 == Direction.inReverse &&
-      row1 == 0
-    ) {
-      status_victory = `Победа игрока 2 в битве! реверс3`;
-    }
-    if (
-      number2 === 0 &&
-      flankName2 == 'defence' &&
-      direction2 === Direction.inOrder &&
-      row2 == 4
-    ) {
-      status_victory = ` Победа игрока 1 в битве! центр`;
-    }
-    if (
-      number2 === 0 &&
-      flankName2 == 'defence' &&
-      direction2 == Direction.inReverse &&
-      row2 == 0
-    ) {
-      status_victory = `Победа игрока 1 в битве! реверс4`;
-    }
-
     const superior1 = alive1 <= alive2 / 10;
     const superior2 = alive2 <= alive1 / 10;
 
     if (superior1 || superior2) {
       isFight = false;
       if (superior1) {
+        if (
+          flankName1 == 'defence' &&
+          direction1 === Direction.inOrder &&
+          row1 == 4
+        ) {
+          status_victory = ` Победа игрока 2 в битве! центр`;
+        }
+        if (
+          flankName1 == 'defence' &&
+          direction1 == Direction.inReverse &&
+          row1 == 0
+        ) {
+          status_victory = ` Победа игрока 2 в битве! реверс`;
+        }
         status = 'Численный перевес у Игрока 2.' + status_victory;
         direction1 === Direction.inOrder ? row1++ : row1--;
         ready1 = false;
       }
       if (superior2) {
+        if (
+          flankName2 == 'defence' &&
+          direction2 === Direction.inOrder &&
+          row2 == 4
+        ) {
+          status_victory = ` Победа игрока 1 в битве! центр`;
+        }
+        if (
+          flankName2 == 'defence' &&
+          direction2 == Direction.inReverse &&
+          row2 == 0
+        ) {
+          status_victory = ` Победа игрока 1 в битве! реверс`;
+        }
         status = 'Численный перевес у Игрока 1.' + status_victory;
         direction2 === Direction.inOrder ? row2++ : row2--;
         ready2 = false;
@@ -381,12 +376,40 @@ function getIsFight(
       const moral2 = alive2 <= (number2 * (100 - allMorality2)) / 100;
 
       if (moral1 && !moral2) {
+        if (
+          flankName1 == 'defence' &&
+          direction1 === Direction.inOrder &&
+          row1 == 4
+        ) {
+          status_victory = ` Победа игрока 2 в битве! центр`;
+        }
+        if (
+          flankName1 == 'defence' &&
+          direction1 == Direction.inReverse &&
+          row1 == 0
+        ) {
+          status_victory = ` Победа игрока 2 в битве! реверс`;
+        }
         status = `${name1} игрока 1 отступают.` + status_victory;
         direction1 === Direction.inOrder ? row1++ : row1--;
         isFight = false;
         ready1 = false;
       }
       if (moral2 && !moral1) {
+        if (
+          flankName2 == 'defence' &&
+          direction2 === Direction.inOrder &&
+          row2 == 4
+        ) {
+          status_victory = ` Победа игрока 1 в битве! центр`;
+        }
+        if (
+          flankName2 == 'defence' &&
+          direction2 == Direction.inReverse &&
+          row2 == 0
+        ) {
+          status_victory = ` Победа игрока 1 в битве! реверс`;
+        }
         status = `${name2} игрока 2 отступают.` + status_victory;
         direction2 === Direction.inOrder ? row2++ : row2--;
         isFight = false;
@@ -402,21 +425,6 @@ function getIsFight(
         ready2 = false;
       }
     }
-
-    // if (direction1 === Direction.inOrder && row1 >= 4) {
-    //   status = status + ' Победа на игрока 2 inOrder!';
-    // }
-    // if (direction2 === Direction.inOrder && row2 >= 4) {
-    //   status = status + ' Победа игрока 1 inOrder!';
-    // }
-    // if (direction1 === Direction.inReverse && row2 <= 0) {
-    //   status =
-    //     status + `${row1} Победа игрока 2 при фланговой атаке inReverse!`;
-    // }
-    // if (direction2 === Direction.inReverse && row2 <= 0) {
-    //   status =
-    //     status + `${row1} Победа игрока 1 при фланговой атаке  inReverse!`;
-    // }
   }
 
   if (row1 == 5 && row2 == 5) {
@@ -496,6 +504,8 @@ export function getResultRoundFight(
       squadUnit2.squadAlive,
       place1,
       place2,
+      direction1,
+      direction2,
     );
 
     return {

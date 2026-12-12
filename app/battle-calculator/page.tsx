@@ -52,7 +52,7 @@ const App = () => {
         </form>
       </FormProvider>
       {/* {Object.keys(unitsData).length !== 0 && <Report data={unitsData} />} */}
-      <BattleResults resultBattleData={resultBattleData} />
+      <BattleResults resultBattleData={resultBattleData} logsData={logsData} />
       {Object.keys(logsData).length !== 0 && <Logs logsData={logsData} />}
     </>
   );

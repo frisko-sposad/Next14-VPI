@@ -156,7 +156,7 @@ export function battle(unitData: ParseData): {
   }
 
   for (let round = 1; round <= roundNumber; round++) {
-    // center
+    // center (атакует тыл с 1-го по 5-й ряд: 0 -> 4)
     switch (centerFightPlase) {
       case FightPlace.front:
         {
@@ -226,7 +226,7 @@ export function battle(unitData: ParseData): {
         break;
     }
 
-    // right
+    // right (атакует тыл с 5-го по 1-й ряд: 4 -> 0)
     switch (rightFightPlase) {
       case FightPlace.front:
         {
@@ -253,17 +253,17 @@ export function battle(unitData: ParseData): {
             flankFight(
               player1.defence,
               player2.right,
-              flankRows1.defence,
+              flankRows1.defenceReverse,
               flankRows2.right,
               round,
               Flank.defence,
               Flank.right,
-              Direction.inOrder,
+              Direction.inReverse,
               Direction.inOrder,
             );
-          flankRows1.defence = defenceFlank1;
+          flankRows1.defenceReverse = defenceFlank1;
           flankRows2.right = rightFlank2;
-          if (defenceFlank1 === 5) {
+          if (defenceFlank1 === -1) {
             centerFightPlase = FightPlace.notSet;
             rightFightPlase = FightPlace.notSet;
             leftFightPlase = FightPlace.notSet;
@@ -277,16 +277,16 @@ export function battle(unitData: ParseData): {
               player1.right,
               player2.defence,
               flankRows1.right,
-              flankRows2.defence,
+              flankRows2.defenceReverse,
               round,
               Flank.right,
               Flank.defence,
               Direction.inOrder,
-              Direction.inOrder,
+              Direction.inReverse,
             );
           flankRows1.right = rightFlank1;
-          flankRows2.defence = defenceFlank2;
-          if (defenceFlank2 === 5) {
+          flankRows2.defenceReverse = defenceFlank2;
+          if (defenceFlank2 === -1) {
             centerFightPlase = FightPlace.notSet;
             rightFightPlase = FightPlace.notSet;
             leftFightPlase = FightPlace.notSet;
@@ -294,7 +294,8 @@ export function battle(unitData: ParseData): {
         }
         break;
     }
-    // left
+
+    // left (атакует тыл с 5-го по 1-й ряд: 4 -> 0)
     switch (leftFightPlase) {
       case FightPlace.front:
         {
@@ -321,17 +322,17 @@ export function battle(unitData: ParseData): {
             flankFight(
               player1.defence,
               player2.left,
-              flankRows1.defence,
+              flankRows1.defenceReverse,
               flankRows2.left,
               round,
               Flank.defence,
               Flank.left,
-              Direction.inOrder,
+              Direction.inReverse,
               Direction.inOrder,
             );
-          flankRows1.defence = defenceFlank1;
+          flankRows1.defenceReverse = defenceFlank1;
           flankRows2.left = leftFlank2;
-          if (defenceFlank1 === 5) {
+          if (defenceFlank1 === -1) {
             centerFightPlase = FightPlace.notSet;
             rightFightPlase = FightPlace.notSet;
             leftFightPlase = FightPlace.notSet;
@@ -345,16 +346,16 @@ export function battle(unitData: ParseData): {
               player1.left,
               player2.defence,
               flankRows1.left,
-              flankRows2.defence,
+              flankRows2.defenceReverse,
               round,
               Flank.left,
               Flank.defence,
               Direction.inOrder,
-              Direction.inOrder,
+              Direction.inReverse,
             );
           flankRows1.left = leftFlank1;
-          flankRows2.defence = defenceFlank2;
-          if (defenceFlank2 === 5) {
+          flankRows2.defenceReverse = defenceFlank2;
+          if (defenceFlank2 === -1) {
             centerFightPlase = FightPlace.notSet;
             rightFightPlase = FightPlace.notSet;
             leftFightPlase = FightPlace.notSet;
@@ -365,5 +366,4 @@ export function battle(unitData: ParseData): {
   }
 
   return { logsData, unitData };
-  // setLogData(logsData);
 }
