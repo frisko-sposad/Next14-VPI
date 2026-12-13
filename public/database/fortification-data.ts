@@ -106,7 +106,7 @@ export const fortificationData: Fortification[] = [
     bonusTaxes: 3,
     bonusPopulation: 3,
     bonusSlave: 0.75,
-    price: 10000,
+    price: 7500,
     tree: 2500,
   },
   {
@@ -124,7 +124,7 @@ export const fortificationData: Fortification[] = [
     bonusTaxes: 4,
     bonusPopulation: 4,
     bonusSlave: 1,
-    price: 12000,
+    price: 10000,
     tree: 4000,
   },
   {
@@ -142,7 +142,7 @@ export const fortificationData: Fortification[] = [
     bonusTaxes: 4,
     bonusPopulation: 4,
     bonusSlave: 1,
-    price: 12000,
+    price: 12500,
     tree: 4000,
   },
   {
@@ -160,8 +160,8 @@ export const fortificationData: Fortification[] = [
     bonusTaxes: 4,
     bonusPopulation: 4,
     bonusSlave: 1,
-    price: 12000,
-    tree: 4000,
+    price: 15000,
+    tree: 5000,
   },
   // {
   //   id: 1100,
