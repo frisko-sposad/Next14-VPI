@@ -133,7 +133,6 @@ function getLosses(
   const health2 = NO_ATTACK_BONUS_IDS.has(unit2.id)
     ? unit2.health
     : unit2.health + heroHealthBonus2 + fort2.healthBonus;
-  console.log({ health1, health2 });
 
   let lossesPlayer1 =
     Math.floor(
