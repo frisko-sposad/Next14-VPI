@@ -39,10 +39,10 @@ const StatsTable = () => {
         Header: 'Бонус Атаки',
         accessor: 'attackBonus',
       },
-      // {
-      //   Header: 'Бонус ХП',
-      //   accessor: 'healthBonus',
-      // },
+      {
+        Header: 'Бонус ХП',
+        accessor: 'healthBonus',
+      },
       {
         Header: 'Мораль',
         accessor: 'moralityBonus',

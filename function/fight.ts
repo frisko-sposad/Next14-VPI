@@ -119,21 +119,46 @@ function getLosses(
   attack2: number,
   distanceAttackBonus1: number,
   distanceAttackBonus2: number,
+  heroHealthBonus1: number,
+  heroHealthBonus2: number,
+  fortification1: Fortification,
+  fortification2: Fortification,
 ) {
-  // расчёт потерь с 2 знаками после запятой
+  const fort1 = fortification1 ?? fortificationData[0];
+  const fort2 = fortification2 ?? fortificationData[0];
+
+  const health1 = NO_ATTACK_BONUS_IDS.has(unit1.id)
+    ? unit1.health
+    : unit1.health + heroHealthBonus1 + fort1.healthBonus;
+  const health2 = NO_ATTACK_BONUS_IDS.has(unit2.id)
+    ? unit2.health
+    : unit2.health + heroHealthBonus2 + fort2.healthBonus;
+  console.log({ health1, health2 });
+
   let lossesPlayer1 =
     Math.floor(
-      (((attack2 * fightSize) / unit1.size + distanceAttackBonus2) /
-        unit1.health) *
+      (((attack2 * fightSize) / unit1.size + distanceAttackBonus2) / health1) *
         100,
     ) / 100;
 
   let lossesPlayer2 =
     Math.floor(
-      (((attack1 * fightSize) / unit2.size + distanceAttackBonus1) /
-        unit2.health) *
+      (((attack1 * fightSize) / unit2.size + distanceAttackBonus1) / health2) *
         100,
     ) / 100;
+  // let lossesPlayer1 =
+  //   Math.floor(
+  //     (((attack2 * fightSize) / unit1.size + distanceAttackBonus2) /
+  //       unit1.health) *
+  //       100,
+  //   ) / 100;
+
+  // let lossesPlayer2 =
+  //   Math.floor(
+  //     (((attack1 * fightSize) / unit2.size + distanceAttackBonus1) /
+  //       unit2.health) *
+  //       100,
+  //   ) / 100;
 
   lossesPlayer1 = lossesPlayer1 > fightSize / 2 ? fightSize / 2 : lossesPlayer1;
   lossesPlayer2 = lossesPlayer2 > fightSize / 2 ? fightSize / 2 : lossesPlayer2;
@@ -234,6 +259,10 @@ export function fight(
     attack2,
     distanceAttackBonus1,
     distanceAttackBonus2,
+    hero1.healthBonus,
+    hero2.healthBonus,
+    fortification1,
+    fortification2,
   );
 
   const alive1 =
