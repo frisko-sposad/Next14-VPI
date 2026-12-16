@@ -208,6 +208,17 @@ const polygonsBorder = polygonsData.map((el) => {
   );
 });
 
+const polygonsBorderWhite = polygonsData.map((el) => {
+  return (
+    <Polygon
+      key={el.id}
+      pathOptions={{ color: '#000000' }}
+      positions={el.latlngs}
+      weight={1}
+    ></Polygon>
+  );
+});
+
 const polygonsBorderReligion = polygonsData.map((el) => {
   let color = `black`;
 
@@ -338,7 +349,10 @@ const Map = (params: any) => {
           url="https://frisko-sposad.github.io/Map_Dorn//map/{z}-{x}-{y}.jpg"
         />
         <LayersControl position="topright" collapsed={false}>
-          <LayersControl.Overlay name="Границы Феодов" checked>
+          <LayersControl.Overlay name="Границы Феодов">
+            <LayerGroup>{polygonsBorderWhite}</LayerGroup>
+          </LayersControl.Overlay>
+          <LayersControl.Overlay name="Фракции" checked>
             <LayerGroup>{polygonsBorder}</LayerGroup>
           </LayersControl.Overlay>
           <LayersControl.Overlay name="Религия">
