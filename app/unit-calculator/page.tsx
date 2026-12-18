@@ -15,16 +15,31 @@ const BASE = {
 
 // ===== Стоимость улучшений (очков за 1 шаг) =====
 const STEP = {
-  attack: 2, // 1 очко = +2 атаки
-  morality: 2, // 1 очко = +2 морали
-  health: 10, // 1 очко = +10 здоровья
-  multiplier: 0.1, // 1 очко = +0.1 множителя
-  distanceAttack: 1, // 1 очко = +1 дальности
+  attack: 2, // одно нажатие = +2 атаки
+  morality: 2, // одно нажатие = +2 морали
+  health: 10, // одно нажатие = +10 здоровья
+  multiplier: 0.1, // одно нажатие = +0.1 множителя
+  distanceAttack: 1, // одно нажатие = +1 дальности
+};
+
+// ===== Цена одного шага в очках =====
+const COST = {
+  attack: 1,
+  morality: 1,
+  health: 1,
+  multiplier: 1,
+  distanceAttack: 1, // 1 единица дальней атаки стоит 3 очка
 };
 
 // ===== Как зарабатываются очки =====
 const EARN = {
-  resourcePerUnit: 1, // очков за каждую единицу ресурса
+  resourcePerUnit: {
+    // очков за каждую единицу ресурса
+    iron: 1,
+    tree: 1,
+    skins: 1,
+    horses: 3, // лошадь стоит 3 балла
+  },
   salaryStep: 1, // жалование меняется шагами по 2
   salaryPerStep: 1, // очков за каждый шаг жалования
 };
@@ -65,6 +80,7 @@ export default function UnitCreatorPage() {
   const [distanceAttack, setDistanceAttack] = useState(BASE.distanceAttack);
   const [health, setHealth] = useState(BASE.health);
   const [morality, setMorality] = useState(BASE.morality);
+  const [savedUnitJson, setSavedUnitJson] = useState('');
 
   const [mult, setMult] = useState<Record<MultKey, number>>(
     Object.fromEntries(MULT_KEYS.map((k) => [k, BASE.multiplier])) as Record<
@@ -75,18 +91,24 @@ export default function UnitCreatorPage() {
 
   // ===== Расчёт очков =====
   const earnedPoints =
-    (iron + tree + skins + horses) * EARN.resourcePerUnit +
+    iron * EARN.resourcePerUnit.iron +
+    tree * EARN.resourcePerUnit.tree +
+    skins * EARN.resourcePerUnit.skins +
+    horses * EARN.resourcePerUnit.horses +
     Math.floor(price / EARN.salaryStep) * EARN.salaryPerStep;
 
   // траты могут быть отрицательными: стат ниже базы ВЕРНУЛ очки
   const spentPoints = Number(
     (
-      (attack - BASE.attack) / STEP.attack +
-      (distanceAttack - BASE.distanceAttack) / STEP.distanceAttack +
-      (health - BASE.health) / STEP.health +
-      (morality - BASE.morality) / STEP.morality +
+      ((attack - BASE.attack) / STEP.attack) * COST.attack +
+      ((distanceAttack - BASE.distanceAttack) / STEP.distanceAttack) *
+        COST.distanceAttack +
+      ((health - BASE.health) / STEP.health) * COST.health +
+      ((morality - BASE.morality) / STEP.morality) * COST.morality +
       MULT_KEYS.reduce(
-        (sum, k) => sum + (mult[k] - BASE.multiplier) / STEP.multiplier,
+        (sum, k) =>
+          sum +
+          ((mult[k] - BASE.multiplier) / STEP.multiplier) * COST.multiplier,
         0,
       )
     ).toFixed(2),
@@ -108,7 +130,7 @@ export default function UnitCreatorPage() {
     }
 
     const unit = {
-      id: Date.now(), // временный id — при сохранении в базу заменить на настоящий
+      id: Date.now(),
       name: name.trim(),
       horse,
       bow,
@@ -117,7 +139,7 @@ export default function UnitCreatorPage() {
       distanceAttack,
       health,
       morality,
-      size: 2, // устарело, оставлено для совместимости с squadUnitOld
+      size: 2,
       price,
       ...mult,
       ready: true,
@@ -127,9 +149,8 @@ export default function UnitCreatorPage() {
       horses,
     };
 
-    // TODO: отправить на бэкенд или добавить в unitsData
+    setSavedUnitJson(JSON.stringify(unit, null, 2));
     console.log('Новый юнит:', unit);
-    alert(JSON.stringify(unit, null, 2));
   };
 
   const numInputClass =
@@ -141,16 +162,12 @@ export default function UnitCreatorPage() {
     label: string,
     value: number,
     step: number,
+    cost: number,
     min: number,
     onChange: (v: number) => void,
   ) => (
     <div className="flex items-center justify-between gap-4">
-      <span>
-        {label}
-        {value < (min === 0 ? 0 : min) && (
-          <span className="ml-1 text-xs text-blue-500">+очки</span>
-        )}
-      </span>
+      <span>{label}</span>
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -164,7 +181,7 @@ export default function UnitCreatorPage() {
         <button
           type="button"
           className={stepperBtnClass}
-          disabled={!canSpend}
+          disabled={leftPoints < cost}
           onClick={() => onChange(bump(value, step, min, 1)!)}
         >
           +
@@ -213,6 +230,7 @@ export default function UnitCreatorPage() {
               На коне
             </label>
             <label className="flex items-center gap-2">
+              horses
               <input
                 type="checkbox"
                 checked={bow}
@@ -269,15 +287,45 @@ export default function UnitCreatorPage() {
         <div className="mb-6 space-y-3 rounded-md border p-4">
           <h2 className="mb-3 font-semibold">Характеристики</h2>
           {/* минимум теперь 0 — ниже базы опускаться можно */}
-          {renderStatRow('Атака', attack, STEP.attack, 0, setAttack)}
-          {renderStatRow('Мораль', morality, STEP.morality, 0, setMorality)}
-          {renderStatRow('Здоровье', health, STEP.health, 0, setHealth)}
+          {renderStatRow(
+            'Атака',
+            attack,
+            STEP.attack,
+            COST.attack,
+            0,
+            setAttack,
+          )}
+          {renderStatRow(
+            'Мораль',
+            morality,
+            STEP.morality,
+            COST.morality,
+            0,
+            setMorality,
+          )}
+          {renderStatRow(
+            'Здоровье',
+            health,
+            STEP.health,
+            COST.health,
+            0,
+            setHealth,
+          )}
+          {renderStatRow(
+            'Дальняя атака',
+            distanceAttack,
+            STEP.distanceAttack,
+            COST.distanceAttack,
+            0,
+            setDistanceAttack,
+          )}
 
           {MULT_KEYS.map((key) =>
             renderStatRow(
               MULT_LABELS[key],
               mult[key],
               STEP.multiplier,
+              COST.multiplier,
               0,
               (v) => setMult((prev) => ({ ...prev, [key]: v })),
             ),
@@ -306,6 +354,27 @@ export default function UnitCreatorPage() {
             Создать
           </button>
         </div>
+        {savedUnitJson && (
+          <div className="mb-6 rounded-md border p-4">
+            <h2 className="mb-3 font-semibold">Созданный юнит</h2>
+            <textarea
+              readOnly
+              value={savedUnitJson}
+              rows={20}
+              onClick={(e) => e.currentTarget.select()} // выделяет весь текст по клику
+              className="w-full rounded-md border border-gray-300 p-2 font-mono text-sm"
+            />
+            <button
+              type="button"
+              onClick={async () => {
+                await navigator.clipboard.writeText(savedUnitJson);
+              }}
+              className="mt-2 rounded-md bg-green-300 px-4 py-2 text-white hover:bg-green-500 active:bg-green-700"
+            >
+              Копировать
+            </button>
+          </div>
+        )}
       </div>
     </>
   );
