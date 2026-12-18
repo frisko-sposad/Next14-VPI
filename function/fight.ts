@@ -75,21 +75,25 @@ function getAttackBonus(
   const attackOnCavalryBonus1 = unit2.horse && horseManBonus1;
   const attackOnCavalryBonus2 = unit1.horse && horseManBonus2;
 
-  // для щитов и ям не прибавляем атаку командира и стен
-  const baseAttack1 = NO_ATTACK_BONUS_IDS.has(unit1.id)
-    ? unit1.attack
-    : unit1.attack + hero1.attackBonus + attackBonus1;
-  const baseAttack2 = NO_ATTACK_BONUS_IDS.has(unit2.id)
-    ? unit2.attack
-    : unit2.attack + hero2.attackBonus + attackBonus2;
+  // для щитов и ям плоские бонусы не прибавляем — только умножение на тип
+  const flatBonus1 = NO_ATTACK_BONUS_IDS.has(unit1.id)
+    ? 0
+    : hero1.attackBonus + attackBonus1;
+  const flatBonus2 = NO_ATTACK_BONUS_IDS.has(unit2.id)
+    ? 0
+    : hero2.attackBonus + attackBonus2;
 
-  // суммарная атака, если нет бонуса против конницы то действует бонус против оружия
+  // сначала умножение на бонус против конницы/оружия, потом прибавка плоских бонусов
   const attack1 =
-    baseAttack1 *
-    (attackOnCavalryBonus1 ? attackOnCavalryBonus1 : weaponBonus1);
+    unit1.attack *
+      (attackOnCavalryBonus1 ? attackOnCavalryBonus1 : weaponBonus1) +
+    flatBonus1;
   const attack2 =
-    baseAttack2 *
-    (attackOnCavalryBonus2 ? attackOnCavalryBonus2 : weaponBonus2);
+    unit2.attack *
+      (attackOnCavalryBonus2 ? attackOnCavalryBonus2 : weaponBonus2) +
+    flatBonus2;
+
+  console.log({ attack1, attack2, attackBonus1, attackBonus2 });
 
   return { attack1, attack2 };
 }
