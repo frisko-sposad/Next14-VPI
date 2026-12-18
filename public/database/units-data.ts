@@ -90,7 +90,7 @@ export const unitsData: UnitData[] = [
       {
         id: 101,
         name: 'Конный Рыцарь N',
-        horse: false,
+        horse: true,
         bow: false,
         weapon: 0,
         attack: 60,
@@ -139,7 +139,7 @@ export const unitsData: UnitData[] = [
       {
         id: 102,
         name: 'Конный Мечник N',
-        horse: false,
+        horse: true,
         bow: false,
         weapon: 0,
         attack: 50,
