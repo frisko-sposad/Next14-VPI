@@ -25,7 +25,7 @@ const STEP = {
 // ===== Как зарабатываются очки =====
 const EARN = {
   resourcePerUnit: 1, // очков за каждую единицу ресурса
-  salaryStep: 2, // жалование меняется шагами по 2
+  salaryStep: 1, // жалование меняется шагами по 2
   salaryPerStep: 1, // очков за каждый шаг жалования
 };
 
@@ -228,7 +228,7 @@ export default function UnitCreatorPage() {
           <h2 className="mb-3 font-semibold">
             Стоимость юнита (зарабатывает очки)
           </h2>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             {(
               [
                 ['Металл', iron, setIron],
@@ -272,13 +272,6 @@ export default function UnitCreatorPage() {
           {renderStatRow('Атака', attack, STEP.attack, 0, setAttack)}
           {renderStatRow('Мораль', morality, STEP.morality, 0, setMorality)}
           {renderStatRow('Здоровье', health, STEP.health, 0, setHealth)}
-          {renderStatRow(
-            'Дальность атаки',
-            distanceAttack,
-            STEP.distanceAttack,
-            0,
-            setDistanceAttack,
-          )}
 
           {MULT_KEYS.map((key) =>
             renderStatRow(
