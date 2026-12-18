@@ -18,7 +18,7 @@ const STEP = {
   morality: 2, // 1 очко = +2 морали
   health: 10, // 1 очко = +10 здоровья
   multiplier: 0.1, // 1 очко = +0.1 множителя
-  distanceAttack: 1, // допущение: 1 очко = +1 дальности
+  distanceAttack: 1, // 1 очко = +1 дальности
 };
 
 // ===== Как зарабатываются очки =====
@@ -77,6 +77,7 @@ export default function UnitCreatorPage() {
     (iron + tree + skins + horses) * EARN.resourcePerUnit +
     Math.floor(price / EARN.salaryStep) * EARN.salaryPerStep;
 
+  // траты могут быть отрицательными: стат ниже базы ВЕРНУЛ очки
   const spentPoints = Number(
     (
       (attack - BASE.attack) / STEP.attack +
@@ -102,10 +103,6 @@ export default function UnitCreatorPage() {
   const handleSubmit = () => {
     if (!name.trim()) {
       alert('Укажите название юнита');
-      return;
-    }
-    if (leftPoints < 0) {
-      alert('Потрачено больше очков, чем заработано');
       return;
     }
 
@@ -147,7 +144,12 @@ export default function UnitCreatorPage() {
     onChange: (v: number) => void,
   ) => (
     <div className="flex items-center justify-between gap-4">
-      <span>{label}</span>
+      <span>
+        {label}
+        {value < (min === 0 ? 0 : min) && (
+          <span className="ml-1 text-xs text-blue-500">+очки</span>
+        )}
+      </span>
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -262,31 +264,22 @@ export default function UnitCreatorPage() {
 
       {/* ==== Траты очков ==== */}
       <div className="mb-6 space-y-3 rounded-md border p-4">
-        <h2 className="mb-3 font-semibold">Характеристики (тратят очки)</h2>
-        {renderStatRow('Атака', attack, STEP.attack, BASE.attack, setAttack)}
-        {renderStatRow(
-          'Мораль',
-          morality,
-          STEP.morality,
-          BASE.morality,
-          setMorality,
-        )}
-        {renderStatRow('Здоровье', health, STEP.health, BASE.health, setHealth)}
+        <h2 className="mb-3 font-semibold">Характеристики</h2>
+        {/* минимум теперь 0 — ниже базы опускаться можно */}
+        {renderStatRow('Атака', attack, STEP.attack, 0, setAttack)}
+        {renderStatRow('Мораль', morality, STEP.morality, 0, setMorality)}
+        {renderStatRow('Здоровье', health, STEP.health, 0, setHealth)}
         {renderStatRow(
           'Дальность атаки',
           distanceAttack,
           STEP.distanceAttack,
-          BASE.distanceAttack,
+          0,
           setDistanceAttack,
         )}
 
         {MULT_KEYS.map((key) =>
-          renderStatRow(
-            MULT_LABELS[key],
-            mult[key],
-            STEP.multiplier,
-            BASE.multiplier,
-            (v) => setMult((prev) => ({ ...prev, [key]: v })),
+          renderStatRow(MULT_LABELS[key], mult[key], STEP.multiplier, 0, (v) =>
+            setMult((prev) => ({ ...prev, [key]: v })),
           ),
         )}
       </div>
