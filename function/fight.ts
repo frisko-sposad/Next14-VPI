@@ -306,11 +306,11 @@ function getIsFight(
 ) {
   // Мораль ограничена максимумом 100
   const allMorality1 = Math.min(
-    100,
+    90,
     morality1 + moralityBonus1 + moralityFortification1,
   );
   const allMorality2 = Math.min(
-    100,
+    90,
     morality2 + moralityBonus2 + moralityFortification2,
   );
 
