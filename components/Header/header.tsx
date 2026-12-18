@@ -96,6 +96,14 @@ const Header = () => {
             >
               <li>
                 <Link
+                  href="/unit-calculator"
+                  className="block transition hover:text-blue-500 lg:p-2"
+                >
+                  <h2>Создание юнитов</h2>
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/battle-calculator"
                   className="block transition hover:text-blue-500 lg:p-2"
                 >
