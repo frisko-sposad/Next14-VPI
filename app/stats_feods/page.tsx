@@ -38,18 +38,18 @@ const StatsTable = () => {
   // );
 
   const data = dataFeods.map((el) => {
-    const populationPeasent =
-      el.info.peasent.mines +
-      el.info.peasent.forest +
-      el.info.peasent.skins +
-      el.info.peasent.horses +
-      el.info.peasent.food;
-    const populationSlave =
-      el.info.slave.mines +
-      el.info.slave.forest +
-      el.info.slave.skins +
-      el.info.slave.horses +
-      el.info.slave.food;
+    // const populationPeasent =
+    //   el.info.peasent.mines +
+    //   el.info.peasent.forest +
+    //   el.info.peasent.skins +
+    //   el.info.peasent.horses +
+    //   el.info.peasent.food;
+    // const populationSlave =
+    //   el.info.slave.mines +
+    //   el.info.slave.forest +
+    //   el.info.slave.skins +
+    //   el.info.slave.horses +
+    //   el.info.slave.food;
     const populationLimit =
       el.info.limits.mines +
       el.info.limits.forest +
@@ -60,28 +60,28 @@ const StatsTable = () => {
     const res = {
       id: el.id,
       name: el.info.name,
-      text: el.info.text,
-      minesPeasent: el.info.peasent.mines,
-      minesSlave: el.info.slave.mines,
+      // text: el.info.text,
+      // minesPeasent: el.info.peasent.mines,
+      // minesSlave: el.info.slave.mines,
       minesLimits: el.info.limits.mines,
-      forestPeasent: el.info.peasent.forest,
-      forestSlave: el.info.slave.forest,
+      // forestPeasent: el.info.peasent.forest,
+      // forestSlave: el.info.slave.forest,
       forestLimits: el.info.limits.forest,
-      skinsPeasent: el.info.peasent.skins,
-      skinsSlave: el.info.slave.skins,
+      // skinsPeasent: el.info.peasent.skins,
+      // skinsSlave: el.info.slave.skins,
       skinsLimits: el.info.limits.skins,
-      horsesPeasent: el.info.peasent.horses,
-      horsesSlave: el.info.slave.horses,
+      // horsesPeasent: el.info.peasent.horses,
+      // horsesSlave: el.info.slave.horses,
       horsesLimits: el.info.limits.horses,
-      foodPeasent: el.info.peasent.food,
-      foodSlave: el.info.slave.food,
+      // foodPeasent: el.info.peasent.food,
+      // foodSlave: el.info.slave.food,
       foodLimits: el.info.limits.food,
       owner: el.info.owner,
       religion: el.info.religion,
-      populationPeasent,
-      populationSlave,
+      // populationPeasent,
+      // populationSlave,
       populationLimit,
-      overlord: el.info.overlord,
+      // overlord: el.info.overlord,
     };
 
     return res;
