@@ -787,8 +787,8 @@ export const unitsData: UnitData[] = [
         defenseSpear: 1.5,
         ready: true,
         iron: 8,
-        tree: 3,
-        skins: 4,
+        tree: 2,
+        skins: 5,
         horses: 1,
       },
       // {
