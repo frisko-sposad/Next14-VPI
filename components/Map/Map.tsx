@@ -320,6 +320,8 @@ const Map = (params: any) => {
   return (
     <>
       <MapContainer
+        id="battle-map"
+        key="battle-map"
         className="w-1/2 z-10"
         center={[78, -45]}
         zoom={4}
