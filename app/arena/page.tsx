@@ -15,6 +15,9 @@ import { heroesData, Hero } from '@/public/database/heroes-data';
 import { supabase } from '@/lib/supabase';
 import type { DrawWinner } from './../../components/Calculator/battle-results';
 
+console.log('Supabase URL:', process.env.NEXT_PUBLIC_SUPABASE_URL);
+console.log('Anon Key exists:', !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+
 // ============================================================================
 // ТИПЫ ДАННЫХ АРЕНЫ (Бот, PvP-комнаты и режим наблюдателя)
 // ============================================================================
