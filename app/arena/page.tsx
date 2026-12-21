@@ -13,6 +13,7 @@ import {
 } from '@/public/database/units-data';
 import { heroesData, Hero } from '@/public/database/heroes-data';
 import { supabase } from '@/lib/supabase';
+import type { DrawWinner } from './../../components/Calculator/battle-results';
 
 // ============================================================================
 // ТИПЫ ДАННЫХ АРЕНЫ (Бот, PvP-комнаты и режим наблюдателя)
@@ -23,7 +24,7 @@ type HeroMode = 'new' | 'old';
 type ArenaStep = 1 | 2 | 3 | 4;
 type ArenaMode = 'bot' | 'pvp';
 type PvpRole = 'player1' | 'player2' | 'spectator';
-type DrawWinner = 'player1' | 'player2' | null;
+// type DrawWinner = 'player1' | 'player2' | null;
 
 interface ArenaSettings {
   budget: number;
@@ -339,10 +340,7 @@ function generateBotHeroes(settings: ArenaSettings): Hero[] {
 
     const hpShare = isLast
       ? remainingHp
-      : Math.min(
-          remainingHp,
-          Math.round((totalHpPool * weights[idx]) / 5) * 5,
-        );
+      : Math.min(remainingHp, Math.round((totalHpPool * weights[idx]) / 5) * 5);
     hero.healthBonus = hpShare;
     remainingHp -= hpShare;
 
@@ -972,10 +970,7 @@ const ArenaPage = () => {
     return map;
   }, []);
 
-  const availableUnits = useMemo(
-    () => getFilteredUnits(settings),
-    [settings],
-  );
+  const availableUnits = useMemo(() => getFilteredUnits(settings), [settings]);
 
   const selectableOldHeroes = useMemo(
     () => heroesData.filter((h) => h.id !== 100),
@@ -1066,9 +1061,9 @@ const ArenaPage = () => {
 
   const bothPvpReady = Boolean(
     pvpRoom?.player1_ready &&
-      pvpRoom?.player2_ready &&
-      pvpRoom?.player1_data &&
-      pvpRoom?.player2_data,
+    pvpRoom?.player2_ready &&
+    pvpRoom?.player1_data &&
+    pvpRoom?.player2_data,
   );
 
   const opponentName =
@@ -1429,8 +1424,7 @@ const ArenaPage = () => {
         item.status?.includes('Победа игрока 1') ||
         item.status?.includes('Победа игрока 2'),
     );
-    const p1Name =
-      mode === 'pvp' && pvpRoom ? pvpRoom.player1_name : 'Игрок 1';
+    const p1Name = mode === 'pvp' && pvpRoom ? pvpRoom.player1_name : 'Игрок 1';
     const p2Name =
       mode === 'pvp' && pvpRoom
         ? pvpRoom.player2_name || 'Игрок 2'
@@ -2274,10 +2268,9 @@ const ArenaPage = () => {
                     {mode === 'pvp' ? (
                       <>
                         <strong>Игрок 1</strong> — создатель комнаты (
-                        {playerName.trim() || 'ты'}),{' '}
-                        <strong>Игрок 2</strong> — соперник, вошедший по коду.
-                        Если обе галочки выключены, засчитывается обычная ничья
-                        без трофеев.
+                        {playerName.trim() || 'ты'}), <strong>Игрок 2</strong> —
+                        соперник, вошедший по коду. Если обе галочки выключены,
+                        засчитывается обычная ничья без трофеев.
                       </>
                     ) : (
                       <>
@@ -2418,198 +2411,204 @@ const ArenaPage = () => {
                         : 'lg:grid-cols-3'
                   }`}
                 >
-                  {customHeroes.slice(0, settings.heroCount).map((hero, idx) => {
-                    const heroPts = getHeroSkillPoints(hero);
-                    return (
-                      <div
-                        key={hero.id}
-                        className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-                      >
-                        <div className="mb-3 flex items-center justify-between">
-                          <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                            Персонаж #{idx + 1}
-                          </span>
-                          <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-                            Вложено: {heroPts} б. / +{hero.healthBonus} HP
-                          </span>
-                        </div>
-
-                        <div className="mb-4 flex gap-2">
-                          <input
-                            type="text"
-                            value={hero.heroName}
-                            onChange={(e) =>
-                              updateCustomHeroName(idx, e.target.value)
-                            }
-                            placeholder="Имя персонажа"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-900 focus:border-slate-900 focus:outline-none"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => randomizeSingleHeroName(idx)}
-                            title="Случайное имя"
-                            className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm hover:bg-slate-100"
-                          >
-                            🎲
-                          </button>
-                        </div>
-
-                        <div className="space-y-2.5 border-b border-slate-200 pb-4">
-                          <div className="flex items-center justify-between text-sm">
-                            <span className="font-medium text-slate-700">
-                              Атака (+2 за балл)
+                  {customHeroes
+                    .slice(0, settings.heroCount)
+                    .map((hero, idx) => {
+                      const heroPts = getHeroSkillPoints(hero);
+                      return (
+                        <div
+                          key={hero.id}
+                          className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                        >
+                          <div className="mb-3 flex items-center justify-between">
+                            <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                              Персонаж #{idx + 1}
                             </span>
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  adjustHeroSkillStat(idx, 'attackBonus', -1)
-                                }
-                                disabled={hero.attackBonus <= 0}
-                                className="h-7 w-7 rounded border border-slate-300 font-bold disabled:opacity-40 hover:bg-slate-100"
-                              >
-                                −
-                              </button>
-                              <span className="w-10 text-center font-bold">
-                                +{hero.attackBonus}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  adjustHeroSkillStat(idx, 'attackBonus', 1)
-                                }
-                                disabled={usedSkillPoints >= maxSkillPool}
-                                className="h-7 w-7 rounded border border-slate-300 font-bold disabled:opacity-40 hover:bg-slate-100"
-                              >
-                                +
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center justify-between text-sm">
-                            <span className="font-medium text-slate-700">
-                              Мораль (+2 за балл)
+                            <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
+                              Вложено: {heroPts} б. / +{hero.healthBonus} HP
                             </span>
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  adjustHeroSkillStat(idx, 'moralityBonus', -1)
-                                }
-                                disabled={hero.moralityBonus <= 0}
-                                className="h-7 w-7 rounded border border-slate-300 font-bold disabled:opacity-40 hover:bg-slate-100"
-                              >
-                                −
-                              </button>
-                              <span className="w-10 text-center font-bold">
-                                +{hero.moralityBonus}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  adjustHeroSkillStat(idx, 'moralityBonus', 1)
-                                }
-                                disabled={usedSkillPoints >= maxSkillPool}
-                                className="h-7 w-7 rounded border border-slate-300 font-bold disabled:opacity-40 hover:bg-slate-100"
-                              >
-                                +
-                              </button>
-                            </div>
                           </div>
 
-                          <div className="flex items-center justify-between text-sm pt-1">
-                            <span className="font-medium text-emerald-800">
-                              Здоровье (пул HP)
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => adjustHeroHp(idx, -10)}
-                                disabled={hero.healthBonus < 10}
-                                className="h-7 px-1.5 rounded border border-emerald-300 text-xs font-bold text-emerald-800 disabled:opacity-40 hover:bg-emerald-50"
-                              >
-                                -10
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => adjustHeroHp(idx, -5)}
-                                disabled={hero.healthBonus < 5}
-                                className="h-7 w-7 rounded border border-emerald-300 font-bold text-emerald-800 disabled:opacity-40 hover:bg-emerald-50"
-                              >
-                                −
-                              </button>
-                              <span className="w-10 text-center font-bold text-emerald-700">
-                                +{hero.healthBonus}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => adjustHeroHp(idx, 5)}
-                                disabled={usedHpPoints + 5 > maxHpPool}
-                                className="h-7 w-7 rounded border border-emerald-300 font-bold text-emerald-800 disabled:opacity-40 hover:bg-emerald-50"
-                              >
-                                +
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => adjustHeroHp(idx, 10)}
-                                disabled={usedHpPoints + 10 > maxHpPool}
-                                className="h-7 px-1.5 rounded border border-emerald-300 text-xs font-bold text-emerald-800 disabled:opacity-40 hover:bg-emerald-50"
-                              >
-                                +10
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="mt-3 space-y-2">
-                          <div className="text-xs font-semibold uppercase text-slate-400">
-                            Бонусы (+0.1 за балл)
-                          </div>
-                          {MULTIPLIER_FIELDS.map((field) => (
-                            <div
-                              key={field.key}
-                              className="flex items-center justify-between text-xs"
+                          <div className="mb-4 flex gap-2">
+                            <input
+                              type="text"
+                              value={hero.heroName}
+                              onChange={(e) =>
+                                updateCustomHeroName(idx, e.target.value)
+                              }
+                              placeholder="Имя персонажа"
+                              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-900 focus:border-slate-900 focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => randomizeSingleHeroName(idx)}
+                              title="Случайное имя"
+                              className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm hover:bg-slate-100"
                             >
-                              <span
-                                className={
-                                  field.group === 'attack'
-                                    ? 'text-slate-700'
-                                    : 'text-indigo-700'
-                                }
-                              >
-                                {field.label}
+                              🎲
+                            </button>
+                          </div>
+
+                          <div className="space-y-2.5 border-b border-slate-200 pb-4">
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="font-medium text-slate-700">
+                                Атака (+2 за балл)
                               </span>
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex items-center gap-2">
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    adjustHeroMultiplier(idx, field.key, -1)
+                                    adjustHeroSkillStat(idx, 'attackBonus', -1)
                                   }
-                                  disabled={hero[field.key] <= 1}
-                                  className="h-6 w-6 rounded border border-slate-300 font-bold disabled:opacity-40 hover:bg-slate-100"
+                                  disabled={hero.attackBonus <= 0}
+                                  className="h-7 w-7 rounded border border-slate-300 font-bold disabled:opacity-40 hover:bg-slate-100"
                                 >
                                   −
                                 </button>
-                                <span className="w-10 text-center font-mono font-bold">
-                                  ×{hero[field.key].toFixed(1)}
+                                <span className="w-10 text-center font-bold">
+                                  +{hero.attackBonus}
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    adjustHeroMultiplier(idx, field.key, 1)
+                                    adjustHeroSkillStat(idx, 'attackBonus', 1)
                                   }
                                   disabled={usedSkillPoints >= maxSkillPool}
-                                  className="h-6 w-6 rounded border border-slate-300 font-bold disabled:opacity-40 hover:bg-slate-100"
+                                  className="h-7 w-7 rounded border border-slate-300 font-bold disabled:opacity-40 hover:bg-slate-100"
                                 >
                                   +
                                 </button>
                               </div>
                             </div>
-                          ))}
+
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="font-medium text-slate-700">
+                                Мораль (+2 за балл)
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    adjustHeroSkillStat(
+                                      idx,
+                                      'moralityBonus',
+                                      -1,
+                                    )
+                                  }
+                                  disabled={hero.moralityBonus <= 0}
+                                  className="h-7 w-7 rounded border border-slate-300 font-bold disabled:opacity-40 hover:bg-slate-100"
+                                >
+                                  −
+                                </button>
+                                <span className="w-10 text-center font-bold">
+                                  +{hero.moralityBonus}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    adjustHeroSkillStat(idx, 'moralityBonus', 1)
+                                  }
+                                  disabled={usedSkillPoints >= maxSkillPool}
+                                  className="h-7 w-7 rounded border border-slate-300 font-bold disabled:opacity-40 hover:bg-slate-100"
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center justify-between text-sm pt-1">
+                              <span className="font-medium text-emerald-800">
+                                Здоровье (пул HP)
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => adjustHeroHp(idx, -10)}
+                                  disabled={hero.healthBonus < 10}
+                                  className="h-7 px-1.5 rounded border border-emerald-300 text-xs font-bold text-emerald-800 disabled:opacity-40 hover:bg-emerald-50"
+                                >
+                                  -10
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => adjustHeroHp(idx, -5)}
+                                  disabled={hero.healthBonus < 5}
+                                  className="h-7 w-7 rounded border border-emerald-300 font-bold text-emerald-800 disabled:opacity-40 hover:bg-emerald-50"
+                                >
+                                  −
+                                </button>
+                                <span className="w-10 text-center font-bold text-emerald-700">
+                                  +{hero.healthBonus}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => adjustHeroHp(idx, 5)}
+                                  disabled={usedHpPoints + 5 > maxHpPool}
+                                  className="h-7 w-7 rounded border border-emerald-300 font-bold text-emerald-800 disabled:opacity-40 hover:bg-emerald-50"
+                                >
+                                  +
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => adjustHeroHp(idx, 10)}
+                                  disabled={usedHpPoints + 10 > maxHpPool}
+                                  className="h-7 px-1.5 rounded border border-emerald-300 text-xs font-bold text-emerald-800 disabled:opacity-40 hover:bg-emerald-50"
+                                >
+                                  +10
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="mt-3 space-y-2">
+                            <div className="text-xs font-semibold uppercase text-slate-400">
+                              Бонусы (+0.1 за балл)
+                            </div>
+                            {MULTIPLIER_FIELDS.map((field) => (
+                              <div
+                                key={field.key}
+                                className="flex items-center justify-between text-xs"
+                              >
+                                <span
+                                  className={
+                                    field.group === 'attack'
+                                      ? 'text-slate-700'
+                                      : 'text-indigo-700'
+                                  }
+                                >
+                                  {field.label}
+                                </span>
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      adjustHeroMultiplier(idx, field.key, -1)
+                                    }
+                                    disabled={hero[field.key] <= 1}
+                                    className="h-6 w-6 rounded border border-slate-300 font-bold disabled:opacity-40 hover:bg-slate-100"
+                                  >
+                                    −
+                                  </button>
+                                  <span className="w-10 text-center font-mono font-bold">
+                                    ×{hero[field.key].toFixed(1)}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      adjustHeroMultiplier(idx, field.key, 1)
+                                    }
+                                    disabled={usedSkillPoints >= maxSkillPool}
+                                    className="h-6 w-6 rounded border border-slate-300 font-bold disabled:opacity-40 hover:bg-slate-100"
+                                  >
+                                    +
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
                 </div>
               </>
             ) : (
@@ -3275,7 +3274,7 @@ const ArenaPage = () => {
                   )}
 
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <Logs logsData={logsData} drawWinner={activeDrawWinner} />
+                  <Logs logsData={logsData} />
                 </div>
               </div>
             )}

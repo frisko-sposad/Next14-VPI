@@ -17,6 +17,8 @@ for (const group of unitsData) {
   }
 }
 
+export type DrawWinner = 'player1' | 'player2' | null;
+
 interface UnitSummary {
   name: string;
   start: number;
@@ -209,9 +211,11 @@ const PlayerSummaryCard = ({
 const BattleResults = ({
   resultBattleData: { player1, player2 },
   logsData = [],
+  drawWinner = null,
 }: {
   resultBattleData: ParseData;
   logsData?: LogData[];
+  drawWinner?: DrawWinner;
 }) => {
   const hasData = Boolean(player1 && player2);
   const summary1 = summarizeArmy(player1);
@@ -223,6 +227,8 @@ const BattleResults = ({
       item.status?.includes('Победа игрока 2'),
   );
 
+  const isDraw = hasData && logsData.length > 0 && !victoryLog;
+
   let winnerLabel = '';
   let trophies: TrophiesSummary | null = null;
 
@@ -231,6 +237,12 @@ const BattleResults = ({
     trophies = calculateTrophies(player2);
   } else if (victoryLog?.status?.includes('Победа игрока 2')) {
     winnerLabel = 'Игрок 2';
+    trophies = calculateTrophies(player1);
+  } else if (isDraw && drawWinner === 'player1') {
+    winnerLabel = 'Игрок 1 — победа при ничьей';
+    trophies = calculateTrophies(player2);
+  } else if (isDraw && drawWinner === 'player2') {
+    winnerLabel = 'Игрок 2 — победа при ничьей';
     trophies = calculateTrophies(player1);
   }
 
