@@ -112,6 +112,14 @@ const Header = () => {
               </li>
               <li>
                 <Link
+                  href="/arena"
+                  className="block transition font-semibold text-red-600 hover:text-blue-500 lg:p-2"
+                >
+                  <h2>Арена</h2>
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/map"
                   className="block transition hover:text-blue-500 lg:p-2"
                 >

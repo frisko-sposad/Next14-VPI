@@ -8,49 +8,56 @@ const Table = ({ columns, data }: any) => {
   return (
     <table {...getTableProps()} className="border-0">
       <thead>
-        {headerGroups.map((headerGroup) => (
-          // eslint-disable-next-line react/jsx-key
-          <tr
-            className="p-2 text-center border-2 bg-gray-200"
-            {...headerGroup.getHeaderGroupProps()}
-          >
-            {headerGroup.headers.map((column) => {
-              const columnProps = column.getHeaderProps();
+        {headerGroups.map((headerGroup) => {
+          const { key: headerGroupKey, ...headerGroupProps } =
+            headerGroup.getHeaderGroupProps();
 
-              return (
-                <React.Fragment key={columnProps.key}>
+          return (
+            <tr
+              key={headerGroupKey}
+              {...headerGroupProps}
+              className="p-2 text-center border-2 bg-gray-200"
+            >
+              {headerGroup.headers.map((column) => {
+                // Вытаскиваем key отдельно, чтобы не передавать его через spread
+                const { key: columnKey, ...columnProps } =
+                  column.getHeaderProps();
+
+                return (
                   <th
-                    className="p-2 text-center border-2 border-white"
+                    key={columnKey}
                     {...columnProps}
+                    className="p-2 text-center border-2 border-white"
                   >
                     {column.render('Header')}
                   </th>
-                </React.Fragment>
-              );
-            })}
-          </tr>
-        ))}
+                );
+              })}
+            </tr>
+          );
+        })}
       </thead>
       <tbody {...getTableBodyProps()}>
         {rows.map((row) => {
           prepareRow(row);
-          const rowProps = row.getRowProps();
+          const { key: rowKey, ...rowProps } = row.getRowProps();
+
           return (
-            <React.Fragment key={rowProps.key}>
-              <tr {...rowProps}>
-                {row.cells.map((cell) => {
-                  return (
-                    // eslint-disable-next-line react/jsx-key
-                    <td
-                      className="p-2 text-right border-2 bg-gray-50 border-white"
-                      {...cell.getCellProps()}
-                    >
-                      {cell.render('Cell')}
-                    </td>
-                  );
-                })}
-              </tr>
-            </React.Fragment>
+            <tr key={rowKey} {...rowProps}>
+              {row.cells.map((cell) => {
+                const { key: cellKey, ...cellProps } = cell.getCellProps();
+
+                return (
+                  <td
+                    key={cellKey}
+                    {...cellProps}
+                    className="p-2 text-right border-2 bg-gray-50 border-white"
+                  >
+                    {cell.render('Cell')}
+                  </td>
+                );
+              })}
+            </tr>
           );
         })}
       </tbody>
