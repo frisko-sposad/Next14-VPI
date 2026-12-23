@@ -1,7 +1,28 @@
+'use client';
 import Link from 'next/link';
-import React from 'react';
+import AuthMenu from '../AuthMenu';
+
+import { useState, useRef, useEffect } from 'react';
+import { MenuButton } from '../MenuButton';
+
+type MenuKey = 'player' | 'info' | null;
+
+const PLAYER_ITEMS = [
+  { href: '/user_heroes', label: 'Персонажи' },
+  // { href: '/armies', label: 'Армии' },
+  // { href: '/feuds', label: 'Феоды' },
+];
+
+const INFO_ITEMS = [
+  { href: '/stats_feods_limits', label: 'Феоды' },
+  { href: '/stats_fortifications', label: 'Стены' },
+  { href: '/stats_heroes', label: 'Персонажи' },
+  { href: '/price_units', label: 'Цены юнитов' },
+  { href: '/stats_units', label: 'Параметры юнитов' },
+];
 
 const Header = () => {
+  const [activeMenu, setActiveMenu] = useState<MenuKey>(null);
   return (
     <>
       <nav
@@ -14,79 +35,20 @@ const Header = () => {
               className="mr-auto flex flex-col lg:flex-row"
               data-te-navbar-nav-ref
             >
-              {/* <li>
-                <Link
-                  href="/user_feod_info/174802"
-                  className="block transition text-green-500 hover:text-blue-500 lg:p-2"
-                >
-                  <h2>Феоды</h2>
-                </Link>
-              </li> */}
-              {/* <li>
-                <Link
-                  href="/feods_info/174802"
-                  className="block transition text-green-500 hover:text-blue-500 lg:p-2"
-                >
-                  <h2>Рабочие Феодов</h2>
-                </Link>
-              </li> */}
-
-              <li>
-                <Link
-                  href="/stats_feods_limits"
-                  className="block transition hover:text-blue-500 lg:p-2"
-                >
-                  <h2>Феоды</h2>
-                </Link>
-              </li>
-              {/* <li>
-                <Link
-                  href="/stats_feods"
-                  className="block transition text-gray-300 hover:text-blue-500 lg:p-2"
-                >
-                  <h2>Feods</h2>
-                </Link>
-              </li> */}
-              <li>
-                <Link
-                  href="/stats_heroes"
-                  className="block transition hover:text-blue-500 lg:p-2"
-                >
-                  <h2>Персонажи</h2>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/stats_fortifications"
-                  className="block transition hover:text-blue-500 lg:p-2"
-                >
-                  <h2>Укрепления</h2>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/stats_units"
-                  className="block transition hover:text-blue-500 lg:p-2"
-                >
-                  <h2>Параметры юнитов</h2>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/price_units"
-                  className="block transition hover:text-blue-500 lg:p-2"
-                >
-                  <h2>Цены юнитов</h2>
-                </Link>
-              </li>
-              {/* <li>
-                <Link
-                  href="/user_map/55"
-                  className="block transition text-gray-300 hover:text-blue-500 lg:p-2"
-                >
-                  <h2>User Map</h2>
-                </Link>
-              </li> */}
+              <MenuButton
+                menuKey="player"
+                label="Игрок"
+                items={PLAYER_ITEMS}
+                activeMenu={activeMenu}
+                setActiveMenu={setActiveMenu}
+              />
+              <MenuButton
+                menuKey="info"
+                label="Справочник"
+                items={INFO_ITEMS}
+                activeMenu={activeMenu}
+                setActiveMenu={setActiveMenu}
+              />
             </ul>
           </div>
           <div>
@@ -113,7 +75,7 @@ const Header = () => {
               <li>
                 <Link
                   href="/arena"
-                  className="block transition font-semibold text-red-600 hover:text-blue-500 lg:p-2"
+                  className="block transition hover:text-blue-500 lg:p-2"
                 >
                   <h2>Арена</h2>
                 </Link>
@@ -126,47 +88,13 @@ const Header = () => {
                   <h2>Карта</h2>
                 </Link>
               </li>
+              <li>
+                <h2>
+                  <AuthMenu />
+                </h2>
+              </li>
             </ul>
           </div>
-          {/* <div>
-            <ul
-              className="mr-auto flex flex-col lg:flex-row"
-              data-te-navbar-nav-ref
-            >
-              <li>
-                <Link
-                  href="/admin/admin_page"
-                  className="block transition text-red-500 hover:text-blue-500 lg:p-2"
-                >
-                  <h2>Admin:</h2>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/users_admin"
-                  className="block transition text-red-500 hover:text-blue-500 lg:p-2"
-                >
-                  <h2>users_admin</h2>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/feods/3"
-                  className="block transition text-red-500 hover:text-blue-500 lg:p-2"
-                >
-                  <h2>Feods Edit</h2>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/select"
-                  className="block transition text-red-500 hover:text-blue-500 lg:p-2"
-                >
-                  <h2>select</h2>
-                </Link>
-              </li>
-            </ul>
-          </div> */}
         </div>
       </nav>
     </>

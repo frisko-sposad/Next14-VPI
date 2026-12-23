@@ -1,17 +1,19 @@
-import Header from '@/components/Header/header';
-import React from 'react';
+import { redirect } from 'next/navigation';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 
-const UserInfo = () => {
-  return (
-    <div>
-      <Header />
-      <div className="flex justify-center">
-        <div className="flex-col">
-          <p>Home Page</p>
-        </div>
-      </div>
-    </div>
-  );
+export const dynamic = 'force-dynamic'; // обязательно!
+
+const HomePage = async () => {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect('/login');
+  }
+
+  return <div>Привет, авторизованный пользователь!</div>;
 };
 
-export default UserInfo;
+export default HomePage;

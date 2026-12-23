@@ -27,6 +27,7 @@ import {
   dataImpassablePlaces,
   dataTradeRoutes,
 } from '@/public/database/data-line';
+import HeroesLayer from './HeroesLayer';
 
 const markerIconCastle = new Icon({
   iconUrl: IconCastle,
@@ -41,55 +42,45 @@ const iconBattle = new Icon({
   iconSize: [42, 42], // set the size of the icon
 });
 
-const markerNumber = polygonsData.map((el) => {
-  return (
-    <>
-      <Marker
-        key={`qqq+${el.id}`}
-        position={[el.center.lat, el.center.lng]}
-        icon={L.divIcon({
-          html: `${el.id}`,
-          className: 'text-white text-base',
-        })}
-      ></Marker>
-    </>
-  );
-});
+const markerNumber = polygonsData.map((el) => (
+  <Marker
+    key={`qqq-${el.id}`}
+    position={[el.center.lat, el.center.lng]}
+    icon={L.divIcon({
+      html: `${el.id}`,
+      className: 'text-white text-base',
+    })}
+  />
+));
 
-const markerBattle = battleData.map((el) => {
-  if (el.battle)
-    return (
-      <>
-        <Marker
-          key={`www+${el.id}`}
-          position={[el.center.lat, el.center.lng]}
-          icon={iconBattle}
-        >
-          <Popup>
-            <p>{el.name}</p>
-            <p>{el.battle_name}</p>
-            <p>{el.text1}</p>
-            <p>{el.text2}</p>
-          </Popup>
-        </Marker>
-      </>
-    );
-});
+const markerBattle = battleData
+  .filter((el) => el.battle) // сразу отсекаем небитвы, без undefined в массиве
+  .map((el, idx) => (
+    <Marker
+      key={`www-${el.id}-${idx}`}
+      position={[el.center.lat, el.center.lng]}
+      icon={iconBattle}
+    >
+      <Popup>
+        <p>{el.name}</p>
+        <p>{el.battle_name}</p>
+        <p>{el.text1}</p>
+        <p>{el.text2}</p>
+      </Popup>
+    </Marker>
+  ));
 
 const tradeRoutes = dataTradeRoutes.map(
-  (el: { positions: L.LatLngExpression[] | L.LatLngExpression[][] }) => {
-    return (
-      <>
-        <Polyline
-          positions={el.positions}
-          color={'yellow'}
-          weight={Number('6')}
-          dashArray={'1, 12'} // Длина штрихов и пробелов
-          dashOffset={'0, 5'}
-        />
-      </>
-    );
-  },
+  (el: { positions: L.LatLngExpression[] | L.LatLngExpression[][] }) => (
+    <Polyline
+      key={`route-${el.positions[0]}`}
+      positions={el.positions}
+      color={'yellow'}
+      weight={Number('6')}
+      dashArray={'1, 12'}
+      dashOffset={'0, 5'}
+    />
+  ),
 );
 
 const impassablePlaces = dataImpassablePlaces.map(
@@ -97,49 +88,44 @@ const impassablePlaces = dataImpassablePlaces.map(
     positions: L.LatLngExpression[] | L.LatLngExpression[][];
     color: string | undefined;
     weight: any;
-  }) => {
-    return (
-      <>
-        <Polyline
-          positions={el.positions}
-          color={el.color}
-          weight={Number(el.weight)}
-        />
-      </>
-    );
-  },
+  }) => (
+    <Polyline
+      key={`impass-${el.positions[0]}`}
+      positions={el.positions}
+      color={el.color}
+      weight={Number(el.weight)}
+    />
+  ),
 );
 
-const markerIconcastleData = castleData.map((el) => {
-  return (
-    <>
-      <Marker key={el.id} position={[el.lat, el.lng]} icon={markerIconCastle}>
-        <Popup>
-          {
-            <p>
-              id: {el.id}
-              <br />
-              <br />
-              {el.info.name}
-              <br />
-              <br />
-              Владелец: {el.info.owner}
-              <br />
-              <br />
-              Положение: {el.info.position}
-              <br />
-              <br />
-              Описание: {el.info.text}
-              <br />
-              <br />
-              Укрепления: {el.info.fortifications}
-            </p>
-          }
-        </Popup>
-      </Marker>
-    </>
-  );
-});
+const markerIconcastleData = castleData.map((el) => (
+  <Marker
+    key={`castle-${el.id}`}
+    position={[el.lat, el.lng]}
+    icon={markerIconCastle}
+  >
+    <Popup>
+      <p>
+        id: {el.id}
+        <br />
+        <br />
+        {el.info.name}
+        <br />
+        <br />
+        Владелец: {el.info.owner}
+        <br />
+        <br />
+        Положение: {el.info.position}
+        <br />
+        <br />
+        Описание: {el.info.text}
+        <br />
+        <br />
+        Укрепления: {el.info.fortifications}
+      </p>
+    </Popup>
+  </Marker>
+));
 
 const polygonsBorder = polygonsData.map((el) => {
   return (
@@ -149,60 +135,58 @@ const polygonsBorder = polygonsData.map((el) => {
       positions={el.latlngs}
     >
       <Popup>
-        <p>
-          <p>
-            id: {el.id}
-            <br />
-            <b>{el.info.name}</b>
-            <br />
-            Владелец: {el.info.owner}
-            <br />
-            {/* Сюзерен: {el.info.overlord}
+        <div>
+          id: {el.id}
+          <br />
+          <b>{el.info.name}</b>
+          <br />
+          Владелец: {el.info.owner}
+          <br />
+          {/* Сюзерен: {el.info.overlord}
             <br /> */}
-            Религия: {el.info.religion}
-            <br />
-            <br />
-            Шахты:
-            {/* <span className="text-orange-600">{el.info.slave.mines}</span>
+          Религия: {el.info.religion}
+          <br />
+          <br />
+          Шахты:
+          {/* <span className="text-orange-600">{el.info.slave.mines}</span>
             &nbsp;|&nbsp;
             <span className="text-sky-500">{el.info.peasent.mines}</span>
             &nbsp;|&nbsp; */}
-            <span className="text-black-600">{el.info.limits.mines}</span>
-            {/* &nbsp;&nbsp;Добыча:
+          <span className="text-black-600">{el.info.limits.mines}</span>
+          {/* &nbsp;&nbsp;Добыча:
             {el.info.slave.mines * 2 + el.info.peasent.mines} железа */}
-            <br />
-            Лес:
-            {/* <span className="text-orange-600">{el.info.slave.forest}</span>
+          <br />
+          Лес:
+          {/* <span className="text-orange-600">{el.info.slave.forest}</span>
             &nbsp;|&nbsp;
             <span className="text-sky-500">{el.info.peasent.forest}</span>
             &nbsp;|&nbsp; */}
-            <span className="text-black-600">{el.info.limits.forest}</span>
-            {/* &nbsp;&nbsp;Добыча:
+          <span className="text-black-600">{el.info.limits.forest}</span>
+          {/* &nbsp;&nbsp;Добыча:
             {el.info.slave.forest * 2 + el.info.peasent.forest} леса */}
-            <br />
-            Скот:
-            {/* <span className="text-orange-600">{el.info.slave.skins}</span>
+          <br />
+          Скот:
+          {/* <span className="text-orange-600">{el.info.slave.skins}</span>
             &nbsp;|&nbsp;
             <span className="text-sky-500">{el.info.peasent.skins}</span>
             &nbsp;|&nbsp; */}
-            <span className="text-black-600">{el.info.limits.skins}</span>
-            {/* &nbsp;&nbsp;Добыча:
+          <span className="text-black-600">{el.info.limits.skins}</span>
+          {/* &nbsp;&nbsp;Добыча:
             {el.info.slave.skins * 2 + el.info.peasent.skins}
             &nbsp;шкур и {el.info.slave.skins * 2 + el.info.peasent.skins}
             &nbsp;еды */}
-            <br />
-            Поля:
-            {/* <span className="text-orange-600">{el.info.slave.food}</span>
+          <br />
+          Поля:
+          {/* <span className="text-orange-600">{el.info.slave.food}</span>
             &nbsp;|&nbsp;
             <span className="text-sky-500">{el.info.peasent.food}</span>
             &nbsp;|&nbsp; */}
-            <span className="text-black-600">{el.info.limits.food}</span>
-            {/* &nbsp;&nbsp;Добыча:
+          <span className="text-black-600">{el.info.limits.food}</span>
+          {/* &nbsp;&nbsp;Добыча:
             {el.info.slave.food * 3 + el.info.peasent.food * 2} еды */}
-            <br />
-            <p>Игрок: {el.user}</p>
-          </p>
-        </p>
+          <br />
+          <p>Игрок: {el.user}</p>
+        </div>
       </Popup>
     </Polygon>
   );
@@ -240,17 +224,15 @@ const polygonsBorderReligion = polygonsData.map((el) => {
   return (
     <Polygon key={el.id} pathOptions={{ color: color }} positions={el.latlngs}>
       <Popup>
-        <p>
-          <p>
-            id: {el.id}
-            <br />
-            <b>{el.info.name}</b>
-            <br />
-            Владелец: {el.info.owner}
-            <br />
-            <b>Религия: {el.info.religion}</b>
-          </p>
-        </p>
+        <div>
+          id: {el.id}
+          <br />
+          <b>{el.info.name}</b>
+          <br />
+          Владелец: {el.info.owner}
+          <br />
+          <b>Религия: {el.info.religion}</b>
+        </div>
       </Popup>
     </Polygon>
   );
@@ -369,62 +351,14 @@ const Map = (params: any) => {
           <LayersControl.Overlay name="Цифры" checked>
             <LayerGroup>{markerNumber}</LayerGroup>
           </LayersControl.Overlay>
+          <LayersControl.Overlay name="Персонажи" checked>
+            <LayerGroup>
+              <HeroesLayer />
+            </LayerGroup>
+          </LayersControl.Overlay>
           <LayersControl.Overlay name="Битвы">
             <LayerGroup>{markerBattle}</LayerGroup>
-            {/* <LayerGroup> */}
-            {/* <Marker
-                key={'12323424'}
-                position={[74.24, -85.58]}
-                icon={L.divIcon({
-                  html: '1943',
-                  className: 'text-white text-base',
-                })}
-              ></Marker>
-
-              {/* <Marker
-                position={[82.23058418566629, -51.3984375]}
-                icon={markerIconCastle}
-              >
-                <Popup>
-                  Пиздец работает!!! <br /> Это земли Лорда Жупела!
-                </Popup>
-              </Marker>
-              <Marker
-                position={[82.72064678437275, -134.82421875000003]}
-                icon={markerIcongMine}
-              >
-                <Popup>
-                  Пиздец работает!!! <br /> Это земли Лорда Жупела1!
-                  {dataUsers && dataUsers[0] && dataUsers[0].login}
-                  {params.id}
-                </Popup>
-              </Marker> */}
-            {/* </LayerGroup> */}
           </LayersControl.Overlay>
-          {/* <LayersControl.Overlay name="Метки" checked>
-            <LayerGroup>
-              {markerIconcastleData}
-
-              <Marker
-                position={[82.23058418566629, -51.3984375]}
-                icon={markerIconCastle}
-              >
-                <Popup>
-                  Пиздец работает!!! <br /> Это земли Лорда Жупела!
-                </Popup>
-              </Marker>
-              <Marker
-                position={[82.72064678437275, -134.82421875000003]}
-                icon={markerIcongMine}
-              >
-                <Popup>
-                  Пиздец работает!!! <br /> Это земли Лорда Жупела1!
-                  {dataUsers && dataUsers[0] && dataUsers[0].login}
-                  {params.id}
-                </Popup>
-              </Marker>
-            </LayerGroup>
-          </LayersControl.Overlay> */}
         </LayersControl>
         <LocationFinderDummy />
       </MapContainer>
