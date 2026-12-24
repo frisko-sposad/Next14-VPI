@@ -1,45 +1,43 @@
 'use client';
 
-import { useActionState } from 'react';
-import { login, type LoginState } from './actions';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { login } from '@/lib/auth';
 
 export default function LoginForm() {
-  const initialState: LoginState = { error: null };
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  const [state, formAction, pending] = useActionState(login, initialState);
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setPending(true);
+
+    const data = new FormData(e.currentTarget);
+    const result = await login(
+      String(data.get('email') ?? ''),
+      String(data.get('password') ?? ''),
+    );
+
+    if (result.error) {
+      setError(result.error);
+      setPending(false);
+      return;
+    }
+
+    router.push('/');
+    router.refresh(); // обновит хедер и прочие клиентские данные
+  }
 
   return (
-    <form
-      action={formAction}
-      className="w-full max-w-sm space-y-4 rounded-lg p-6"
-    >
-      <h1 className="text-xl font-bold">Вход</h1>
-
-      <input
-        type="email"
-        name="email"
-        placeholder="Логин (email)"
-        required
-        className="w-full rounded border border-gray-600 bg-gray-100 p-2 text-gray-800"
-      />
-
-      <input
-        type="password"
-        name="password"
-        placeholder="Пароль"
-        required
-        className="w-full rounded border border-gray-600 bg-gray-100 p-2 text-gray-800"
-      />
-
-      {state.error && <p className="text-sm text-red-400">{state.error}</p>}
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded bg-blue-600 p-2 font-medium text-white hover:bg-blue-500 disabled:opacity-50"
-      >
+    <form onSubmit={handleSubmit}>
+      <input name="email" type="email" autoComplete="email" />
+      <input name="password" type="password" autoComplete="current-password" />
+      <button type="submit" disabled={pending}>
         {pending ? 'Входим…' : 'Войти'}
       </button>
+      {error && <p>{error}</p>}
     </form>
   );
 }
