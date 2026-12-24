@@ -1,159 +1,121 @@
-// components/Map/HeroesLayer.tsx
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { CircleMarker, LayerGroup, Popup, Tooltip } from 'react-leaflet';
-import { supabase } from '@/lib/supabase';
+import { Marker } from 'react-leaflet';
+import L from 'leaflet';
+import { polygonsData } from './../../public/database/data-polygons';
+import { HeroLocationItem } from '@/types/hero';
 
-type HeroLocationFeod = {
-  feod_name: string;
-  center_lat: number;
-  center_lng: number;
+import { Hero, FeodLocation } from '@/types/types';
+
+type HeroesLayerProps = {
+  heroes: Hero[];
 };
 
-type HeroOnMap = {
-  id: number;
-  heroName: string;
-  hero_location: { feod: HeroLocationFeod | null }[];
-};
+const SPACING_PX = 22; // вертикальный шаг между персонажами одного феода
 
-const DEFAULT_COLOR = '#3b82f6';
+// Центр фигуры: среднее по вершинам полигона (сглаженно, но для карты достаточно точно)
+const getPolygonCentroid = (feodName: string): [number, number] | null => {
+  const poly = polygonsData.find((p) => p.info.name === feodName);
+  if (!poly) return null;
 
-const offsetPosition = (
-  center: { lat: number; lng: number },
-  index: number,
-  total: number,
-  radius = 0.2,
-): [number, number] => {
-  if (total === 1) return [center.lat, center.lng];
-  const angle = (2 * Math.PI * index) / total - Math.PI / 2;
-  const dLat = radius * Math.cos(angle);
-  const dLng =
-    (radius * Math.sin(angle)) / Math.cos((center.lat * Math.PI) / 180);
-  return [center.lat + dLat, center.lng + dLng];
-};
+  // latlngs могут быть вложенными ([[...]]) — выравниваем в плоский список точек
+  const points = (poly.latlngs as unknown[]).flat(Infinity) as {
+    lat: number;
+    lng: number;
+  }[];
 
-export default function HeroesLayer() {
-  const [heroes, setHeroes] = useState<HeroOnMap[]>([]);
-  // Вот эта строка была причиной ошибки — состояние цвета
-  const [color, setColor] = useState<string>(DEFAULT_COLOR);
+  if (points.length === 0) return null;
 
-  useEffect(() => {
-    const load = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session?.user) {
-        setHeroes([]);
-        return;
-      }
-
-      // 1. Получаем цвет игрока
-      const { data: playerData } = await supabase
-        .from('players')
-        .select('color')
-        .eq('id', session.user.id)
-        .single();
-
-      // Если цвета нет (новый игрок), ставим дефолтный
-      setColor(playerData?.color ?? DEFAULT_COLOR);
-
-      // 2. Получаем героев
-      const { data, error } = await supabase
-        .from('heroes')
-        .select(
-          `id, heroName,
-           hero_location (
-             feod:feod_id (feod_name, center_lat, center_lng)
-           )`,
-        )
-        .eq('player_id', session.user.id)
-        .is('hero_location.left_at', null);
-
-      if (error) {
-        console.error('Ошибка загрузки героев на карту:', error);
-        setHeroes([]);
-      } else {
-        setHeroes((data ?? []) as unknown as HeroOnMap[]);
-      }
-    };
-    load();
-  }, []);
-
-  const markers = useMemo(() => {
-    const groups = new Map<
-      string,
-      { hero: HeroOnMap; feod: HeroLocationFeod }[]
-    >();
-
-    heroes.forEach((hero) => {
-      const feod = hero.hero_location?.[0]?.feod;
-      if (!feod) return;
-
-      const key = `${feod.feod_name}`;
-      const group = groups.get(key) ?? [];
-      group.push({ hero, feod });
-      groups.set(key, group);
-    });
-
-    const result: {
-      heroId: number;
-      name: string;
-      pos: [number, number];
-      feodName: string;
-    }[] = [];
-
-    groups.forEach((group) => {
-      const { feod } = group[0];
-      group.forEach((g, i) => {
-        result.push({
-          heroId: g.hero.id,
-          name: g.hero.heroName,
-          pos: offsetPosition(
-            { lat: feod.center_lat, lng: feod.center_lng },
-            i,
-            group.length,
-          ),
-          feodName: feod.feod_name,
-        });
-      });
-    });
-
-    return result;
-  }, [heroes]);
-
-  return (
-    <LayerGroup>
-      {markers.map((m) => (
-        <CircleMarker
-          key={m.heroId}
-          center={m.pos}
-          radius={7}
-          pathOptions={{
-            color: '#000',
-            fillColor: color,
-            fillOpacity: 1,
-            weight: 2,
-          }}
-        >
-          <Tooltip
-            direction="right"
-            permanent
-            offset={[4, 0]}
-            className="hero-tooltip"
-          >
-            <span style={{ borderLeft: `3px solid ${color}`, paddingLeft: 3 }}>
-              {m.name}
-            </span>
-          </Tooltip>
-          <Popup>
-            <b>{m.name}</b>
-            <br />
-            Феод: {m.feodName}
-          </Popup>
-        </CircleMarker>
-      ))}
-    </LayerGroup>
+  const sum = points.reduce(
+    (acc, p) => ({ lat: acc.lat + p.lat, lng: acc.lng + p.lng }),
+    { lat: 0, lng: 0 },
   );
-}
+  return [sum.lat / points.length, sum.lng / points.length];
+};
+
+const heroIcon = (color: string, name: string, dx: number, dy: number) =>
+  L.divIcon({
+    html: `
+      <div style="
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: ${color};
+        border: 2px solid #000;
+        box-sizing: border-box;
+      "></div>
+      <span style="
+        position: absolute;
+        left: 20px;
+        top: -6px;
+        white-space: nowrap;
+        font-size: 11px;
+        font-weight: 600;
+        color: #111;
+        text-shadow: 1px 1px 0 #fff, -1px 1px 0 #fff, 1px -1px 0 #fff, -1px -1px 0 #fff;
+      ">${name}</span>
+    `,
+    className: '',
+    iconSize: [16, 16],
+    iconAnchor: [8 - dx, 8 - dy],
+  });
+
+const HeroesLayer = ({ heroes }: HeroesLayerProps) => {
+  // 1. Группируем героев по феоду и считаем центр фигуры один раз на феод
+  const byFeod = new Map<
+    string,
+    { hero: Hero; feod: FeodLocation; center: [number, number] }[]
+  >();
+
+  for (const hero of heroes) {
+    const location = Array.isArray(hero.hero_location)
+      ? hero.hero_location[0]
+      : hero.hero_location;
+    if (!location) continue;
+
+    const feod = Array.isArray(location.feod)
+      ? location.feod[0]
+      : location.feod;
+    if (!feod) continue;
+
+    const center: [number, number] | null =
+      getPolygonCentroid(feod.feod_name) ??
+      (feod.center_lat != null && feod.center_lng != null
+        ? [feod.center_lat, feod.center_lng]
+        : null);
+
+    if (!center) continue;
+
+    const group = byFeod.get(feod.feod_name) ?? [];
+    group.push({ hero, feod, center });
+    byFeod.set(feod.feod_name, group);
+  }
+
+  // 2. Раскладка сверху вниз: первый герой выше центра, остальные ниже с шагом SPACING_PX
+  return (
+    <>
+      {[...byFeod.values()].map((group) =>
+        group.map(({ hero, center }, i) => {
+          const house = Array.isArray(hero.houses)
+            ? hero.houses[0]
+            : hero.houses;
+          const color = house?.color ?? '#cccccc';
+
+          const n = group.length;
+          const dy = (i - (n - 1) / 2) * SPACING_PX; // <0 — выше центра, >0 — ниже
+          const dx = 0;
+
+          return (
+            <Marker
+              key={hero.id}
+              position={center}
+              icon={heroIcon(color, hero.hero_name, dx, dy)}
+            />
+          );
+        }),
+      )}
+    </>
+  );
+};
+
+export default HeroesLayer;

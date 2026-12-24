@@ -1,11 +1,12 @@
+'use client';
+import { useRef } from 'react';
+import { MapContainer, TileLayer, FeatureGroup } from 'react-leaflet';
+import { EditControl } from 'react-leaflet-draw-next';
 import {
-  FeatureGroup,
   LayersControl,
-  MapContainer,
   Marker,
   Polygon,
   Popup,
-  TileLayer,
   LayerGroup,
   Polyline,
 } from 'react-leaflet';
@@ -15,7 +16,6 @@ import IconCastle from '../../components/leflet/icons/castle.svg';
 import IconMine from '../../components/leflet/icons/kirka.svg';
 import IconBattle from '../../components/leflet/icons/battle.svg';
 import L, { Icon } from 'leaflet';
-import { EditControl } from 'react-leaflet-draw';
 import { useEffect, useState } from 'react';
 import { battleData } from '../../public/database/data-battle';
 import { polygonsData } from '../../public/database/data-polygons';
@@ -28,6 +28,7 @@ import {
   dataTradeRoutes,
 } from '@/public/database/data-line';
 import HeroesLayer from './HeroesLayer';
+import type { Hero } from './../../types/types';
 
 const markerIconCastle = new Icon({
   iconUrl: IconCastle,
@@ -238,7 +239,8 @@ const polygonsBorderReligion = polygonsData.map((el) => {
   );
 });
 
-const Map = (params: any) => {
+const Map = ({ heroes }: { heroes: Hero[] }) => {
+  const [featureGroup, setFeatureGroup] = useState<L.FeatureGroup | null>(null);
   const [dataUsers, setDataUsers] = useState([] as any);
 
   // useEffect(() => {
@@ -309,20 +311,23 @@ const Map = (params: any) => {
         zoom={4}
         scrollWheelZoom={true}
       >
-        <FeatureGroup>
-          <EditControl
-            position="topright"
-            onCreated={_onCreate}
-            onEdited={_onEdited}
-            onDeleted={_onDeleted}
-            draw={{
-              rectangle: false,
-              polyline: false,
-              circle: false,
-              circlemarker: false,
-              marker: false,
-            }}
-          />
+        <FeatureGroup ref={(group) => setFeatureGroup(group)}>
+          {featureGroup && (
+            <EditControl
+              position="topright"
+              featureGroup={featureGroup}
+              onCreated={_onCreate}
+              onEdited={_onEdited}
+              onDeleted={_onDeleted}
+              draw={{
+                rectangle: false,
+                polyline: false,
+                circle: false,
+                circlemarker: false,
+                marker: false,
+              }}
+            />
+          )}
         </FeatureGroup>
         <TileLayer
           noWrap={true}
@@ -353,7 +358,7 @@ const Map = (params: any) => {
           </LayersControl.Overlay>
           <LayersControl.Overlay name="Персонажи" checked>
             <LayerGroup>
-              <HeroesLayer />
+              <HeroesLayer heroes={heroes} />
             </LayerGroup>
           </LayersControl.Overlay>
           <LayersControl.Overlay name="Битвы">

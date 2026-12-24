@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
 import { Weapon } from '@/public/database/units-data';
-import Header from '@/components/Header/header';
+import { useState } from 'react';
 
 // ===== Базовые значения заготовки =====
 const BASE = {
@@ -159,6 +158,7 @@ export default function UnitCreatorPage() {
     'h-8 w-8 rounded-md bg-green-300 text-white hover:bg-green-500 active:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-200';
 
   const renderStatRow = (
+    key: string,
     label: string,
     value: number,
     step: number,
@@ -166,7 +166,7 @@ export default function UnitCreatorPage() {
     min: number,
     onChange: (v: number) => void,
   ) => (
-    <div className="flex items-center justify-between gap-4">
+    <div key={key} className="flex items-center justify-between gap-4">
       <span>{label}</span>
       <div className="flex items-center gap-2">
         <button
@@ -192,7 +192,6 @@ export default function UnitCreatorPage() {
 
   return (
     <>
-      <Header />
       <div className="mx-auto max-w-2xl p-4">
         <h1 className="mb-4 text-xl font-bold">Создание нового юнита</h1>
 
@@ -287,15 +286,9 @@ export default function UnitCreatorPage() {
         <div className="mb-6 space-y-3 rounded-md border p-4">
           <h2 className="mb-3 font-semibold">Характеристики</h2>
           {/* минимум теперь 0 — ниже базы опускаться можно */}
+          {renderStatRow('attack', 'Атака', attack, 1, 1, 0, setAttack)}
           {renderStatRow(
-            'Атака',
-            attack,
-            STEP.attack,
-            COST.attack,
-            0,
-            setAttack,
-          )}
-          {renderStatRow(
+            'morality',
             'Мораль',
             morality,
             STEP.morality,
@@ -303,15 +296,9 @@ export default function UnitCreatorPage() {
             0,
             setMorality,
           )}
+          {renderStatRow('health', 'Здоровье', health, 1, 1, 0, setHealth)}
           {renderStatRow(
-            'Здоровье',
-            health,
-            STEP.health,
-            COST.health,
-            0,
-            setHealth,
-          )}
-          {renderStatRow(
+            'distanceAttack',
             'Дальняя атака',
             distanceAttack,
             STEP.distanceAttack,
@@ -322,6 +309,7 @@ export default function UnitCreatorPage() {
 
           {MULT_KEYS.map((key) =>
             renderStatRow(
+              'multiplier',
               MULT_LABELS[key],
               mult[key],
               STEP.multiplier,

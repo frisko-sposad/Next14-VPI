@@ -3,7 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
+
+// Внутри компонента или функции:
+const supabase = createSupabaseBrowserClient();
 
 type PlayerInfo = { login: string; house_id: number | null } | null;
 

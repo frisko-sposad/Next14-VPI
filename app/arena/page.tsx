@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import Header from '@/components/Header/header';
 import BattleResults from '@/components/Calculator/battle-results';
 import { Logs, LogData } from '@/components/Calculator/logs';
 import { battle, ParseData } from '@/function/battle';
@@ -12,7 +11,7 @@ import {
   Weapon,
 } from '@/public/database/units-data';
 import { heroesData, Hero } from '@/public/database/heroes-data';
-import { supabase } from '@/lib/supabase';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import type { DrawWinner } from './../../components/Calculator/battle-results';
 
 console.log('Supabase URL:', process.env.NEXT_PUBLIC_SUPABASE_URL);
@@ -180,6 +179,8 @@ const MULTIPLIER_FIELDS: {
 // ============================================================================
 // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
 // ============================================================================
+
+const supabase = createSupabaseBrowserClient();
 
 function round1(val: number): number {
   return Math.round(val * 10) / 10;
@@ -1843,8 +1844,6 @@ const ArenaPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
-      <Header />
-
       <div className="mx-auto max-w-6xl px-4 pt-6">
         {/* Заголовок, переключатель режима и шаги */}
         <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">

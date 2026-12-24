@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
-
-type MenuKey = 'player' | 'info' | null;
+import { MenuKey, MenuItem } from '@/types/menu';
 
 type MenuButtonProps = {
   menuKey: Exclude<MenuKey, null>;

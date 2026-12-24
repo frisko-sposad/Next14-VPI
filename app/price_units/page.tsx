@@ -5,7 +5,6 @@ import {
   getUnitArenaPrice,
   squadUnitOld,
 } from '@/public/database/units-data';
-import Header from '@/components/Header/header';
 import Table from '@/components/Table/Table';
 
 /**
@@ -75,7 +74,6 @@ const StatsTable = () => {
 
   return (
     <>
-      <Header />
       <div className="flex justify-center">
         <div className="flex-col">
           <div className="pt-5">

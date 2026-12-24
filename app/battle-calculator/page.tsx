@@ -5,7 +5,6 @@ import { battle, ParseData } from '@/function/battle';
 import { getParseData } from '@/function/get-parse-data';
 import PlayerArmy from '@/components/Calculator/player-army';
 import { Logs, LogData } from '@/components/Calculator/logs';
-import Header from '@/components/Header/header';
 import BattleResults from '@/components/Calculator/battle-results';
 
 const App = () => {
@@ -36,7 +35,6 @@ const App = () => {
 
   return (
     <>
-      <Header />
       <FormProvider {...methods}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex justify-center">

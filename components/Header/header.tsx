@@ -1,16 +1,22 @@
+// components/Header/header.tsx
 'use client';
+
 import Link from 'next/link';
-import AuthMenu from '../AuthMenu';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { MenuButton } from '../MenuButton';
+import { AuthActions } from '@/components/AuthActions';
 
-type MenuKey = 'player' | 'info' | null;
+import { MenuKey, MenuItem } from '@/types/menu';
 
 const PLAYER_ITEMS = [
   { href: '/user_heroes', label: 'Персонажи' },
   // { href: '/armies', label: 'Армии' },
   // { href: '/feuds', label: 'Феоды' },
+];
+
+const ADMIN_ITEMS = [
+  { href: '/admin/hero_locations', label: 'Размещение персонажей' },
 ];
 
 const INFO_ITEMS = [
@@ -21,8 +27,15 @@ const INFO_ITEMS = [
   { href: '/stats_units', label: 'Параметры юнитов' },
 ];
 
-const Header = () => {
+interface HeaderProps {
+  isAdmin: boolean;
+  isAuthenticated: boolean;
+  userName: string | null;
+}
+
+const Header = ({ isAdmin, isAuthenticated, userName }: HeaderProps) => {
   const [activeMenu, setActiveMenu] = useState<MenuKey>(null);
+
   return (
     <>
       <nav
@@ -42,6 +55,15 @@ const Header = () => {
                 activeMenu={activeMenu}
                 setActiveMenu={setActiveMenu}
               />
+              {isAdmin && (
+                <MenuButton
+                  menuKey="admin"
+                  label="Админ-панель"
+                  items={ADMIN_ITEMS}
+                  activeMenu={activeMenu}
+                  setActiveMenu={setActiveMenu}
+                />
+              )}
               <MenuButton
                 menuKey="info"
                 label="Справочник"
@@ -53,7 +75,7 @@ const Header = () => {
           </div>
           <div>
             <ul
-              className="mr-auto flex flex-col lg:flex-row"
+              className="mr-auto flex flex-col items-center lg:flex-row"
               data-te-navbar-nav-ref
             >
               <li>
@@ -88,10 +110,19 @@ const Header = () => {
                   <h2>Карта</h2>
                 </Link>
               </li>
+
+              {/* Имя игрока — отдельный элемент */}
+              <li className="font-semibold lg:p-2">
+                {isAuthenticated && userName ? (
+                  <h2>{userName}</h2>
+                ) : (
+                  <h2 className="text-neutral-400">&nbsp;</h2>
+                )}
+              </li>
+
+              {/* Кнопка входа/выхода — отдельный элемент */}
               <li>
-                <h2>
-                  <AuthMenu />
-                </h2>
+                <AuthActions isAuthenticated={isAuthenticated} />
               </li>
             </ul>
           </div>

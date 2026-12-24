@@ -13,7 +13,11 @@ const HomePage = async () => {
     redirect('/login');
   }
 
-  return <div>Привет, авторизованный пользователь!</div>;
+  return (
+    <>
+      <div>Привет, авторизованный пользователь!</div>
+    </>
+  );
 };
 
 export default HomePage;

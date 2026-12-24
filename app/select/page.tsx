@@ -1,6 +1,5 @@
 'use client';
 import React, { useEffect, useMemo, useState } from 'react';
-import Header from '@/components/Header/header';
 import host_api from '../host_api';
 
 type ID = null | string;
@@ -32,8 +31,6 @@ const UserInfo = ({ params }: { params: { locationsId: number } }) => {
 
   return (
     <>
-      <Header />
-
       <div className="flex justify-center">
         <div className="flex justify-center flex-nowrap">
           <label className="flex justify-center shrink-0 m-2">ID</label>

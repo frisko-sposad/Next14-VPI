@@ -1,8 +1,7 @@
 'use client';
-import React, { useMemo } from 'react';
-import { polygonsData } from '@/public/database/data-polygons';
-import Header from '@/components/Header/header';
 import Table from '@/components/Table/Table';
+import { polygonsData } from '@/public/database/data-polygons';
+import { useMemo } from 'react';
 
 const StatsTable = () => {
   const dataFeods = useMemo(() => polygonsData, []);
@@ -140,7 +139,6 @@ const StatsTable = () => {
 
   return (
     <>
-      <Header />
       <div className="flex justify-center">
         <div className="flex-col">
           <div className="pt-5">

@@ -12,6 +12,7 @@
     "server:build": "tsc -p mail/tsconfig.json"
   },
   "dependencies": {
+    "@react-leaflet/core": "^3.0.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "leaflet": "^1.9.4",
@@ -19,9 +20,9 @@
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-hook-form": "^7.49.3",
-    "react-leaflet": "^4.2.1",
-    "react-leaflet-draw": "^0.20.4",
+    "react-hook-form": "^7.94.0",
+    "react-leaflet": "^5.0.0",
+    "react-leaflet-draw-next": "^1.0.3",
     "react-table": "^7.8.0"
   },
   "devDependencies": {

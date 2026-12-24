@@ -1,7 +1,6 @@
 'use client';
 import React, { useMemo } from 'react';
 import { heroesData } from '@/public/database/heroes-data';
-import Header from '@/components/Header/header';
 import Table from '@/components/Table/Table';
 
 const StatsTable = () => {
@@ -91,7 +90,6 @@ const StatsTable = () => {
 
   return (
     <>
-      <Header />
       <div className="flex justify-center">
         <div className="flex-col">
           <div className="pt-5">

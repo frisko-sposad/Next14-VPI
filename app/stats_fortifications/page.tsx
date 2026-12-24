@@ -1,10 +1,7 @@
 'use client';
-import React, { useMemo } from 'react';
-import { unitsData } from '@/public/database/units-data';
-import { fortificationData } from '@/public/database/fortification-data';
-import { heroesData } from '@/public/database/heroes-data';
-import Header from '@/components/Header/header';
 import Table from '@/components/Table/Table';
+import { fortificationData } from '@/public/database/fortification-data';
+import { useMemo } from 'react';
 
 const StatsTable = () => {
   const dataFortification = useMemo(() => fortificationData, []);
@@ -117,7 +114,6 @@ const StatsTable = () => {
 
   return (
     <>
-      <Header />
       <div className="flex justify-center">
         <div className="flex-col">
           <div className="pt-5">
