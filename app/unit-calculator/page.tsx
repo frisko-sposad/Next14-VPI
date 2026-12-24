@@ -309,7 +309,7 @@ export default function UnitCreatorPage() {
 
           {MULT_KEYS.map((key) =>
             renderStatRow(
-              'multiplier',
+              key,
               MULT_LABELS[key],
               mult[key],
               STEP.multiplier,
