@@ -1,8 +1,8 @@
 'use client';
-import { useRef } from 'react';
-import { MapContainer, TileLayer, FeatureGroup } from 'react-leaflet';
-import { EditControl } from 'react-leaflet-draw-next';
 import {
+  MapContainer,
+  TileLayer,
+  FeatureGroup,
   LayersControl,
   Marker,
   Polygon,
@@ -10,55 +10,43 @@ import {
   LayerGroup,
   Polyline,
 } from 'react-leaflet';
+import { EditControl } from 'react-leaflet-draw-next';
+import { useEffect, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-draw/dist/leaflet.draw.css';
 import IconCastle from '../../components/leflet/icons/castle.svg';
 import IconMine from '../../components/leflet/icons/kirka.svg';
 import IconBattle from '../../components/leflet/icons/battle.svg';
 import L, { Icon } from 'leaflet';
-import { useEffect, useState } from 'react';
 import { battleData } from '../../public/database/data-battle';
 import { polygonsData } from '../../public/database/data-polygons';
 import { LocationFinderDummy } from './LocationFinderDummy';
 import { castleData } from '@/public/database/data-icon';
-import { unitsData } from '@/public/database/units-data';
-import host_api from '@/app/host_api';
 import {
   dataImpassablePlaces,
   dataTradeRoutes,
 } from '@/public/database/data-line';
 import HeroesLayer from './HeroesLayer';
 import type { Hero } from './../../types/types';
+// УДАЛЕНО: useRef (не используется), unitsData и host_api (не используются)
 
-const markerIconCastle = new Icon({
-  iconUrl: IconCastle,
-  iconSize: [38, 38], // set the size of the icon
-});
-const markerIcongMine = new Icon({
-  iconUrl: IconMine,
-  iconSize: [38, 38], // set the size of the icon
-});
-const iconBattle = new Icon({
-  iconUrl: IconBattle,
-  iconSize: [42, 42], // set the size of the icon
-});
+const markerIconCastle = new Icon({ iconUrl: IconCastle, iconSize: [38, 38] });
+const markerIcongMine = new Icon({ iconUrl: IconMine, iconSize: [38, 38] });
+const iconBattle = new Icon({ iconUrl: IconBattle, iconSize: [42, 42] });
 
 const markerNumber = polygonsData.map((el) => (
   <Marker
     key={`qqq-${el.id}`}
     position={[el.center.lat, el.center.lng]}
-    icon={L.divIcon({
-      html: `${el.id}`,
-      className: 'text-white text-base',
-    })}
+    icon={L.divIcon({ html: `${el.id}`, className: 'text-white text-base' })}
   />
 ));
 
 const markerBattle = battleData
-  .filter((el) => el.battle) // сразу отсекаем небитвы, без undefined в массиве
-  .map((el, idx) => (
+  .filter((el) => el.battle)
+  .map((el) => (
     <Marker
-      key={`www-${el.id}-${idx}`}
+      key={`www-${el.id}`} // УПРОЩЕНО: индекс не нужен, id уникален
       position={[el.center.lat, el.center.lng]}
       icon={iconBattle}
     >
@@ -72,29 +60,35 @@ const markerBattle = battleData
   ));
 
 const tradeRoutes = dataTradeRoutes.map(
-  (el: { positions: L.LatLngExpression[] | L.LatLngExpression[][] }) => (
+  (
+    el: { positions: L.LatLngExpression[] | L.LatLngExpression[][] },
+    idx: any,
+  ) => (
     <Polyline
-      key={`route-${el.positions[0]}`}
+      key={`route-${idx}`} // ИСПРАВЛЕНО: positions[0] — массив, ключи могли дублироваться
       positions={el.positions}
-      color={'yellow'}
-      weight={Number('6')}
-      dashArray={'1, 12'}
-      dashOffset={'0, 5'}
+      color="yellow"
+      weight={6}
+      dashArray="1, 12"
+      dashOffset="0, 5"
     />
   ),
 );
 
 const impassablePlaces = dataImpassablePlaces.map(
-  (el: {
-    positions: L.LatLngExpression[] | L.LatLngExpression[][];
-    color: string | undefined;
-    weight: any;
-  }) => (
+  (
+    el: {
+      positions: L.LatLngExpression[] | L.LatLngExpression[][];
+      color: string | undefined;
+      weight: number | undefined;
+    },
+    idx: any,
+  ) => (
     <Polyline
-      key={`impass-${el.positions[0]}`}
+      key={`impass-${idx}`} // ИСПРАВЛЕНО: та же причина
       positions={el.positions}
       color={el.color}
-      weight={Number(el.weight)}
+      weight={el.weight}
     />
   ),
 );
@@ -128,102 +122,61 @@ const markerIconcastleData = castleData.map((el) => (
   </Marker>
 ));
 
-const polygonsBorder = polygonsData.map((el) => {
-  return (
-    <Polygon
-      key={el.id}
-      pathOptions={{ color: el.color }}
-      positions={el.latlngs}
-    >
-      <Popup>
-        <div>
-          id: {el.id}
-          <br />
-          <b>{el.info.name}</b>
-          <br />
-          Владелец: {el.info.owner}
-          <br />
-          {/* Сюзерен: {el.info.overlord}
-            <br /> */}
-          Религия: {el.info.religion}
-          <br />
-          <br />
-          Шахты:
-          {/* <span className="text-orange-600">{el.info.slave.mines}</span>
-            &nbsp;|&nbsp;
-            <span className="text-sky-500">{el.info.peasent.mines}</span>
-            &nbsp;|&nbsp; */}
-          <span className="text-black-600">{el.info.limits.mines}</span>
-          {/* &nbsp;&nbsp;Добыча:
-            {el.info.slave.mines * 2 + el.info.peasent.mines} железа */}
-          <br />
-          Лес:
-          {/* <span className="text-orange-600">{el.info.slave.forest}</span>
-            &nbsp;|&nbsp;
-            <span className="text-sky-500">{el.info.peasent.forest}</span>
-            &nbsp;|&nbsp; */}
-          <span className="text-black-600">{el.info.limits.forest}</span>
-          {/* &nbsp;&nbsp;Добыча:
-            {el.info.slave.forest * 2 + el.info.peasent.forest} леса */}
-          <br />
-          Скот:
-          {/* <span className="text-orange-600">{el.info.slave.skins}</span>
-            &nbsp;|&nbsp;
-            <span className="text-sky-500">{el.info.peasent.skins}</span>
-            &nbsp;|&nbsp; */}
-          <span className="text-black-600">{el.info.limits.skins}</span>
-          {/* &nbsp;&nbsp;Добыча:
-            {el.info.slave.skins * 2 + el.info.peasent.skins}
-            &nbsp;шкур и {el.info.slave.skins * 2 + el.info.peasent.skins}
-            &nbsp;еды */}
-          <br />
-          Поля:
-          {/* <span className="text-orange-600">{el.info.slave.food}</span>
-            &nbsp;|&nbsp;
-            <span className="text-sky-500">{el.info.peasent.food}</span>
-            &nbsp;|&nbsp; */}
-          <span className="text-black-600">{el.info.limits.food}</span>
-          {/* &nbsp;&nbsp;Добыча:
-            {el.info.slave.food * 3 + el.info.peasent.food * 2} еды */}
-          <br />
-          <p>Игрок: {el.user}</p>
-        </div>
-      </Popup>
-    </Polygon>
-  );
-});
+const polygonsBorder = polygonsData.map((el) => (
+  <Polygon key={el.id} pathOptions={{ color: el.color }} positions={el.latlngs}>
+    <Popup>
+      <div>
+        id: {el.id}
+        <br />
+        <b>{el.info.name}</b>
+        <br />
+        Владелец: {el.info.owner}
+        <br />
+        Религия: {el.info.religion}
+        <br />
+        <br />
+        Шахты: <span className="text-black-600">{el.info.limits.mines}</span>
+        <br />
+        Лес: <span className="text-black-600">{el.info.limits.forest}</span>
+        <br />
+        Скот: <span className="text-black-600">{el.info.limits.skins}</span>
+        <br />
+        Поля: <span className="text-black-600">{el.info.limits.food}</span>
+        <br />
+        <p>Игрок: {el.user}</p>
+      </div>
+    </Popup>
+  </Polygon>
+));
 
-const polygonsBorderWhite = polygonsData.map((el) => {
-  return (
-    <Polygon
-      key={el.id}
-      pathOptions={{ color: '#000000' }}
-      positions={el.latlngs}
-      weight={1}
-    ></Polygon>
-  );
-});
+const polygonsBorderWhite = polygonsData.map((el) => (
+  <Polygon
+    key={`border-white-${el.id}`} // ИСПРАВЛЕНО: ключ дублировал polygonsBorder
+    pathOptions={{ color: '#000000', weight: 1 }} // ИСПРАВЛЕНО: weight внутри pathOptions
+    positions={el.latlngs}
+  />
+));
 
 const polygonsBorderReligion = polygonsData.map((el) => {
-  let color = `black`;
+  let color = '#000000';
 
   switch (el.info.religion) {
     case 'Семеро':
-      color = `#CC0033`;
+      color = '#CC0033';
       break;
     case 'Старые боги':
-      color = `#FFFFCC`;
+      color = '#FFFFCC';
       break;
     case 'Многобожие':
-      color = `#0099FF`;
-      break;
-
-    default:
-      color = `#000000`;
+      color = '#0099FF';
       break;
   }
   return (
-    <Polygon key={el.id} pathOptions={{ color: color }} positions={el.latlngs}>
+    <Polygon
+      key={`religion-${el.id}`}
+      pathOptions={{ color }}
+      positions={el.latlngs}
+    >
       <Popup>
         <div>
           id: {el.id}
@@ -241,30 +194,14 @@ const polygonsBorderReligion = polygonsData.map((el) => {
 
 const Map = ({ heroes }: { heroes: Hero[] }) => {
   const [featureGroup, setFeatureGroup] = useState<L.FeatureGroup | null>(null);
-  const [dataUsers, setDataUsers] = useState([] as any);
-
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     const response = await fetch(`${host_api}/users`, {
-  //       method: 'GET',
-  //       headers: {
-  //         accept: 'application/json',
-  //       },
-  //     });
-
-  //     const data = await response.json();
-  //     data && setDataUsers(data);
-  //   };
-  //   fetchData();
-  // }, []);
-
   const [mapLayers, setMapLayers] = useState([] as any);
+  // УДАЛЕНО: dataUsers и закомментированный fetch — мёртвый код
 
   const _onCreate = (e: any) => {
     const { layerType, layer } = e;
-    if (layerType == 'polygon') {
+    if (layerType === 'polygon') {
       const { _leaflet_id } = layer;
-      setMapLayers((layers: any) => [
+      setMapLayers((layers: any[]) => [
         ...layers,
         { id: _leaflet_id, latlngs: layer.getLatLngs()[0] },
       ]);
@@ -272,18 +209,12 @@ const Map = ({ heroes }: { heroes: Hero[] }) => {
   };
 
   const _onEdited = (e: any) => {
-    const layers: ({
-      _leaflet_id,
-      editing,
-    }: {
-      _leaflet_id: any;
-      editing: any;
-    }) => void = e.layers._layers;
+    const layers = e.layers._layers as Record<string, any>;
 
-    Object.values(layers).map(({ _leaflet_id, editing }) => {
-      setMapLayers((layers: any) =>
-        layers.map((l: any) =>
-          l.id == _leaflet_id
+    Object.values(layers).forEach(({ _leaflet_id, editing }) => {
+      setMapLayers((prev: any[]) =>
+        prev.map((l) =>
+          l.id === _leaflet_id
             ? { ...l, latlngs: { ...editing.latlngs[0] } }
             : l,
         ),
@@ -292,12 +223,10 @@ const Map = ({ heroes }: { heroes: Hero[] }) => {
   };
 
   const _onDeleted = (e: any) => {
-    const layers: ({ _leaflet_id }: { _leaflet_id: any }) => void =
-      e.layers._layers;
-    Object.values(layers).map(({ _leaflet_id }) => {
-      setMapLayers((layers: any[]) =>
-        layers.filter((l: { id: any }) => l.id != _leaflet_id),
-      );
+    const layers = e.layers._layers as Record<string, any>;
+
+    Object.values(layers).forEach(({ _leaflet_id }) => {
+      setMapLayers((prev: any[]) => prev.filter((l) => l.id !== _leaflet_id));
     });
   };
 
@@ -334,7 +263,6 @@ const Map = ({ heroes }: { heroes: Hero[] }) => {
           maxZoom={5}
           minZoom={3}
           attribution="--"
-          // url="https://map-dorn.netlify.app//map/{z}-{x}-{y}.jpg"
           url="https://frisko-sposad.github.io/Map_Dorn//map/{z}-{x}-{y}.jpg"
         />
         <LayersControl position="topright" collapsed={false}>
@@ -370,9 +298,7 @@ const Map = ({ heroes }: { heroes: Hero[] }) => {
 
       <div>
         <pre className="text-left">
-          {JSON.stringify(mapLayers) != '[]'
-            ? JSON.stringify(mapLayers, null, 2)
-            : ''}
+          {mapLayers.length > 0 ? JSON.stringify(mapLayers, null, 2) : ''}
         </pre>
       </div>
     </>

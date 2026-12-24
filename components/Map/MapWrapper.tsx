@@ -5,6 +5,13 @@ import dynamic from 'next/dynamic';
 
 import type { Hero } from '@/types/types';
 
+export type Feod = {
+  id: number;
+  feod_name: string;
+  center_lat: number;
+  center_lng: number;
+};
+
 const Map = dynamic(() => import('./Map'), {
   ssr: false,
   loading: () => (
