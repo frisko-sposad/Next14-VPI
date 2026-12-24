@@ -1,4 +1,4 @@
-import React from 'react';
+import type { JSX } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { unitsData } from '@/public/database/units-data';
 

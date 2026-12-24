@@ -1,4 +1,5 @@
-import React, { memo, useState } from 'react';
+import type { JSX } from 'react';
+import { memo, useState } from 'react';
 
 export interface LogData {
   round: number;

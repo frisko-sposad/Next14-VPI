@@ -1,5 +1,5 @@
 import { useFormContext } from 'react-hook-form';
-import React from 'react';
+import type { JSX } from 'react';
 import { fortificationData } from '@/public/database/fortification-data';
 
 interface Fortification {

@@ -1,5 +1,5 @@
 import { useFormContext } from 'react-hook-form';
-import React from 'react';
+import type { JSX } from 'react';
 import { heroesData } from '@/public/database/heroes-data';
 
 interface Heroes {
