@@ -1,13 +1,14 @@
 // components/Header/header.tsx
 'use client';
 
+import { useAuth } from '@/lib/useAuth';
 import Link from 'next/link';
 
 import { useState } from 'react';
 import { MenuButton } from '../MenuButton';
 import { AuthActions } from '@/components/AuthActions';
 
-import { MenuKey, MenuItem } from '@/types/menu';
+import { MenuKey } from '@/types/menu';
 
 const PLAYER_ITEMS = [
   { href: '/user_heroes', label: 'Персонажи' },
@@ -27,14 +28,15 @@ const INFO_ITEMS = [
   { href: '/stats_units', label: 'Параметры юнитов' },
 ];
 
-interface HeaderProps {
-  isAdmin: boolean;
-  isAuthenticated: boolean;
-  userName: string | null;
-}
-
-const Header = ({ isAdmin, isAuthenticated, userName }: HeaderProps) => {
+const Header = () => {
+  const { isAuthenticated, isAdmin, userName, loading } = useAuth();
   const [activeMenu, setActiveMenu] = useState<MenuKey>(null);
+
+  // Пока сессия не определилась, ничего не показываем —
+  // иначе меню мигает: сначала «Войти», потом админ-панель
+  if (loading) {
+    return null;
+  }
 
   return (
     <>

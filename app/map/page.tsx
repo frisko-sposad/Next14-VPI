@@ -1,52 +1,90 @@
 // app/map/page.tsx
-import { redirect } from 'next/navigation';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
+import { useAuth } from '@/lib/useAuth';
 import MapWrapper from '@/components/Map/MapWrapper';
 
-export const dynamic = 'force-dynamic';
+type Hero = {
+  id: number;
+  hero_name: string;
+  houses:
+    | { house: string; color: string }
+    | { house: string; color: string }[]
+    | null;
+  hero_location: {
+    note: string | null;
+    feod: { feod_name: string; center_lat: number; center_lng: number } | null;
+  } | null;
+};
 
-export default async function MapPage() {
-  const supabase = await createSupabaseServerClient();
+const MapPage = () => {
+  const router = useRouter();
+  const { isAuthenticated, isAdmin, houseId, loading: authLoading } = useAuth();
 
-  const { data: authData } = await supabase.auth.getUser();
-  const user = authData?.user;
-  if (!user) redirect('/login');
+  const [heroes, setHeroes] = useState<Hero[]>([]);
+  const [dataLoading, setDataLoading] = useState(true);
 
-  const { data: me } = await supabase
-    .from('players')
-    .select('role, house_id')
-    .eq('id', user.id)
-    .single();
+  // Не вошёл — на логин
+  useEffect(() => {
+    if (authLoading) return;
+    if (!isAuthenticated) {
+      router.replace('/login');
+    }
+  }, [authLoading, isAuthenticated, router]);
 
-  const isAdmin = me?.role === 'admin';
+  // Герои грузятся только после подтверждения сессии и houseId
+  useEffect(() => {
+    if (authLoading || !isAuthenticated) return;
+    if (!isAdmin && houseId === null) return;
 
-  // 2. Запрос героев
-  let query = supabase.from('heroes').select(
-    `
-    id,
-    hero_name,
-    houses ( house, color ),
-    hero_location (
-      note,
-      feod:feod_id ( feod_name, center_lat, center_lng )
-    )
-  `,
-  );
+    const supabase = createSupabaseBrowserClient();
+    let cancelled = false;
 
-  // 3. Обычный игрок видит только своих героев, админ — всех
-  if (!isAdmin) {
-    query = query.eq('house_id', me?.house_id ?? -1);
+    async function loadHeroes() {
+      let query = supabase.from('heroes').select(
+        `
+        id,
+        hero_name,
+        houses ( house, color ),
+        hero_location (
+          note,
+          feod:feod_id ( feod_name, center_lat, center_lng )
+        )
+      `,
+      );
+
+      // Обычный игрок видит только героев своего дома, админ — всех
+      if (!isAdmin) {
+        query = query.eq('house_id', houseId ?? -1);
+      }
+
+      const { data, error } = await query;
+
+      if (cancelled) return;
+
+      if (error) {
+        console.error('[map] heroes query error:', error.message);
+      }
+
+      setHeroes((data ?? []) as unknown as Hero[]);
+      setDataLoading(false);
+    }
+
+    loadHeroes();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, isAuthenticated, isAdmin, houseId]);
+
+  if (authLoading || !isAuthenticated || dataLoading) {
+    return null;
   }
 
-  const { data: heroes, error } = await query;
+  return <MapWrapper heroes={heroes} />;
+};
 
-  if (error) {
-    console.error('[map] heroes query error:', error.message);
-  }
-
-  return (
-    <>
-      <MapWrapper heroes={heroes ?? []} />
-    </>
-  );
-}
+export default MapPage;
