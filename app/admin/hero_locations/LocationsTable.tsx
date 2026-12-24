@@ -26,6 +26,15 @@ type Group = {
   heroes: Hero[];
 };
 
+// Локальная поправка после успешного сохранения: hero_id -> новое место
+type LocationOverride = {
+  feod_id: number | null;
+  feod_name: string | null;
+};
+
+// Таймаут на случай «спящего» Supabase: 30 секунд и сдаемся с понятной ошибкой
+const SAVE_TIMEOUT_MS = 30_000;
+
 export default function LocationsTable({
   heroes,
   feods,
@@ -36,6 +45,9 @@ export default function LocationsTable({
   const router = useRouter();
   const [savingId, setSavingId] = useState<number | null>(null);
   const [errorId, setErrorId] = useState<number | null>(null);
+  const [overrides, setOverrides] = useState<Map<number, LocationOverride>>(
+    new Map(),
+  );
   const [, startTransition] = useTransition();
 
   const getHouseName = (hero: Hero): string | null => {
@@ -57,14 +69,6 @@ export default function LocationsTable({
     return Array.isArray(loc.feod)
       ? (loc.feod[0]?.feod_name ?? null)
       : loc.feod.feod_name;
-  };
-
-  const getFeodId = (hero: Hero): number | null => {
-    const loc = getLocation(hero);
-    if (!loc?.feod) return null;
-    return Array.isArray(loc.feod)
-      ? (loc.feod[0]?.feod_id ?? null)
-      : (loc.feod.feod_id ?? null);
   };
 
   // Группировка: по названию дома, «Без дома» — всегда в конец
@@ -94,25 +98,44 @@ export default function LocationsTable({
     setErrorId(null);
     setSavingId(heroId);
 
+    const newFeodId = feodId === '' ? null : Number(feodId);
+
     const payload = {
       hero_id: heroId,
-      feod_id: feodId === '' ? null : Number(feodId),
+      feod_id: newFeodId,
       note: 'Перемещение через админ-панель',
     };
 
-    const { error } = await createSupabaseBrowserClient()
-      .from('hero_location')
-      .upsert(payload, { onConflict: 'hero_id' });
+    try {
+      const { error } = await createSupabaseBrowserClient()
+        .from('hero_location')
+        .upsert(payload, { onConflict: 'hero_id' })
+        .abortSignal(AbortSignal.timeout(SAVE_TIMEOUT_MS));
 
-    setSavingId(null);
+      if (error) {
+        setErrorId(heroId);
+        console.error('Не удалось обновить локацию:', error.message);
+        return;
+      }
 
-    if (error) {
+      // Оптимистичное обновление: бейдж сразу показывает новый феод
+      const feodName = feods.find((f) => f.id === newFeodId)?.feod_name ?? null;
+
+      setOverrides((prev) => {
+        const next = new Map(prev);
+        next.set(heroId, { feod_id: newFeodId, feod_name: feodName });
+        return next;
+      });
+
+      startTransition(() => router.refresh());
+    } catch (err) {
+      // Сетевая ошибка или таймаут (например, холодный старт Supabase)
       setErrorId(heroId);
-      console.error('Не удалось обновить локацию:', error.message);
-      return;
+      console.error('Ошибка сохранения локации:', err);
+    } finally {
+      // «Сохраняю…» сбрасывается при любом исходе: успех, ошибка, таймаут
+      setSavingId(null);
     }
-
-    startTransition(() => router.refresh());
   };
 
   if (heroes.length === 0) {
@@ -143,7 +166,7 @@ export default function LocationsTable({
                 <th className="py-2 px-2 min-w-[220px] font-semibold">
                   Сейчас находится
                 </th>
-                <th className="py-2 px-2 min-w-[220px]  font-semibold">
+                <th className="py-2 px-2 min-w-[220px] font-semibold">
                   Переместить в
                 </th>
               </tr>
@@ -151,8 +174,13 @@ export default function LocationsTable({
             <tbody>
               {group.heroes.map((hero) => {
                 const loc = getLocation(hero);
-                const currentFeodId = loc?.feod_id ?? '';
-                const currentFeodName = getFeodName(hero);
+                const override = overrides.get(hero.id);
+                const currentFeodId = override
+                  ? override.feod_id
+                  : (loc?.feod_id ?? '');
+                const currentFeodName = override
+                  ? override.feod_name
+                  : getFeodName(hero);
 
                 return (
                   <tr

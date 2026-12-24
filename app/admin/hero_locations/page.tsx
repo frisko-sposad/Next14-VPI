@@ -1,4 +1,3 @@
-// app/admin/hero_locations/page.tsx
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -31,7 +30,7 @@ const AdminHeroLocationsPage = () => {
   const [feods, setFeods] = useState<Feod[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
 
-  // Гейт доступа: не вошёл — на логин, вошёл не админ — на главную
+  // Гейт доступа
   useEffect(() => {
     if (authLoading) return;
 
@@ -42,14 +41,14 @@ const AdminHeroLocationsPage = () => {
     }
   }, [authLoading, isAuthenticated, isAdmin, router]);
 
-  // Данные грузим только когда подтвердилось, что это админ
+  // Данные грузим сразу при монтировании — параллельно с проверкой роли
   useEffect(() => {
-    if (authLoading || !isAuthenticated || !isAdmin) return;
-
     const supabase = createSupabaseBrowserClient();
     let cancelled = false;
 
     async function loadData() {
+      const t0 = performance.now();
+
       const [heroesRes, feodsRes] = await Promise.all([
         supabase
           .from('heroes')
@@ -70,6 +69,8 @@ const AdminHeroLocationsPage = () => {
         supabase.from('feods').select('id, feod_name').order('feod_name'),
       ]);
 
+      console.log('loadData ms:', Math.round(performance.now() - t0));
+
       if (cancelled) return;
 
       if (heroesRes.error) {
@@ -89,19 +90,25 @@ const AdminHeroLocationsPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, isAuthenticated, isAdmin]);
+  }, []);
 
-  if (authLoading || !isAuthenticated || !isAdmin || dataLoading) {
-    return null; // или спиннер на выбор
+  if (!isAuthenticated || !isAdmin) {
+    return null; // гейт сработает — редирект в эффекте выше
+  }
+
+  if (dataLoading) {
+    return (
+      <main className="p-6 max-w-4xl mx-auto">
+        <div className="text-gray-500">Загрузка…</div>
+      </main>
+    );
   }
 
   return (
-    <>
-      <main className="p-6 max-w-4xl mx-auto">
-        <h1 className="text-2xl font-bold mb-2">Размещение персонажей</h1>
-        <LocationsTable heroes={heroes} feods={feods} />
-      </main>
-    </>
+    <main className="p-6 max-w-4xl mx-auto">
+      <h1 className="text-2xl font-bold mb-2">Размещение персонажей</h1>
+      <LocationsTable heroes={heroes} feods={feods} />
+    </main>
   );
 };
 

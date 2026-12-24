@@ -4,154 +4,88 @@ import { polygonsData } from '@/public/database/data-polygons';
 import { useMemo } from 'react';
 
 const StatsTable = () => {
-  const dataFeods = useMemo(() => polygonsData, []);
+  const data = useMemo(
+    () =>
+      polygonsData.map((el) => {
+        // Средний центр полигона
+        let latSum = 0;
+        let lngSum = 0;
+        for (const p of el.latlngs) {
+          latSum += p.lat;
+          lngSum += p.lng;
+        }
+        const centerLat = latSum / el.latlngs.length;
+        const centerLng = lngSum / el.latlngs.length;
 
-  // пересчитать JSON феодов
-  const test = dataFeods.map((el) => {
-    // const test2 = el.latlngs.forEach((el) => {
-    //   res = { lat: el.lat, lng: el.lng };
-    // }, 0);
+        // Границы в JSON-формате: [{"lat":..., "lng":...}, ...]
+        const bordersJson = JSON.stringify(
+          el.latlngs.map((p) => ({
+            lat: Number(p.lat.toFixed(3)),
+            lng: Number(p.lng.toFixed(3)),
+          })),
+          null,
+          2, // отступы, как в твоём примере
+        );
 
-    let lat = 0;
-    let lng = 0;
-    for (let i = 0; i < el.latlngs.length; i++) {
-      lat += el.latlngs[i].lat;
-      lng += el.latlngs[i].lng;
-    }
+        const populationLimit =
+          el.info.limits.mines +
+          el.info.limits.forest +
+          el.info.limits.skins +
+          el.info.limits.horses +
+          el.info.limits.food;
 
-    return {
-      ...el,
-      //   Resources: {
-      //     mines: Math.round(el.info.Resources.mines * 0.33),
-      //     forest: Math.round(el.info.limits.forest * 0.33),
-      //     skins: Math.round(el.info.limits.skins * 0.33),
-      //     horses: Math.round(el.info.limits.horses * 0.33),
-      //     food: Math.round(el.info.limits.food * 0.33),
-      center: { lat: lat / el.latlngs.length, lng: lng / el.latlngs.length },
-    };
-  });
-
-  // const sumWithInitial = array1.reduce(
-  //   (accumulator, currentValue) => accumulator + currentValue,
-  //   initialValue,
-  // );
-
-  const data = dataFeods.map((el) => {
-    // const populationPeasent =
-    //   el.info.peasent.mines +
-    //   el.info.peasent.forest +
-    //   el.info.peasent.skins +
-    //   el.info.peasent.horses +
-    //   el.info.peasent.food;
-    // const populationSlave =
-    //   el.info.slave.mines +
-    //   el.info.slave.forest +
-    //   el.info.slave.skins +
-    //   el.info.slave.horses +
-    //   el.info.slave.food;
-    const populationLimit =
-      el.info.limits.mines +
-      el.info.limits.forest +
-      el.info.limits.skins +
-      el.info.limits.horses +
-      el.info.limits.food;
-
-    const res = {
-      id: el.id,
-      name: el.info.name,
-      // text: el.info.text,
-      // minesPeasent: el.info.peasent.mines,
-      // minesSlave: el.info.slave.mines,
-      minesLimits: el.info.limits.mines,
-      // forestPeasent: el.info.peasent.forest,
-      // forestSlave: el.info.slave.forest,
-      forestLimits: el.info.limits.forest,
-      // skinsPeasent: el.info.peasent.skins,
-      // skinsSlave: el.info.slave.skins,
-      skinsLimits: el.info.limits.skins,
-      // horsesPeasent: el.info.peasent.horses,
-      // horsesSlave: el.info.slave.horses,
-      horsesLimits: el.info.limits.horses,
-      // foodPeasent: el.info.peasent.food,
-      // foodSlave: el.info.slave.food,
-      foodLimits: el.info.limits.food,
-      owner: el.info.owner,
-      religion: el.info.religion,
-      // populationPeasent,
-      // populationSlave,
-      populationLimit,
-      // overlord: el.info.overlord,
-    };
-
-    return res;
-  });
+        return {
+          id: el.id,
+          center: `${centerLat.toFixed(2)}, ${centerLng.toFixed(2)}`,
+          borders: bordersJson,
+          name: el.info.name,
+          minesLimits: el.info.limits.mines,
+          forestLimits: el.info.limits.forest,
+          skinsLimits: el.info.limits.skins,
+          horsesLimits: el.info.limits.horses,
+          foodLimits: el.info.limits.food,
+          owner: el.info.owner,
+          religion: el.info.religion,
+          populationLimit,
+        };
+      }),
+    [],
+  );
 
   const columnsHeroes = useMemo(
     () => [
-      {
-        Header: 'id',
-        accessor: 'id',
-      },
-      {
-        Header: 'Название',
-        accessor: 'name',
-      },
-      {
-        Header: 'Шахты',
-        accessor: 'minesLimits',
-      },
-      {
-        Header: 'Лес',
-        accessor: 'forestLimits',
-      },
-      {
-        Header: 'Скот',
-        accessor: 'skinsLimits',
-      },
-      {
-        Header: 'Лошади',
-        accessor: 'horsesLimits',
-      },
-      {
-        Header: 'Поля',
-        accessor: 'foodLimits',
-      },
-
-      {
-        Header: 'Религия',
-        accessor: 'religion',
-      },
-      {
-        Header: 'Описание',
-        accessor: 'text',
-      },
-      {
-        Header: 'Сюзерен',
-        accessor: 'overlord',
-      },
-      {
-        Header: 'Владелец',
-        accessor: 'owner',
-      },
+      { Header: 'id', accessor: 'id' },
+      { Header: 'Название', accessor: 'name' },
+      // { Header: 'Центр', accessor: 'center' },
+      // {
+      //   Header: 'Границы (координаты)',
+      //   accessor: 'borders',
+      //   // Опционально: если в Table есть Cell — можно добавить tooltip или скролл
+      // },
+      { Header: 'Шахты', accessor: 'minesLimits' },
+      { Header: 'Лес', accessor: 'forestLimits' },
+      { Header: 'Скот', accessor: 'skinsLimits' },
+      { Header: 'Лошади', accessor: 'horsesLimits' },
+      { Header: 'Поля', accessor: 'foodLimits' },
+      { Header: 'Религия', accessor: 'religion' },
+      { Header: 'Владелец', accessor: 'owner' },
+      { Header: 'Персонажей (лимит)', accessor: 'populationLimit' },
     ],
     [],
   );
 
   return (
-    <>
-      <div className="flex justify-center">
-        <div className="flex-col">
-          <div className="pt-5">
-            <div className="flex justify-center">
-              Лимиты на ресурсы(сколько максимум рабочих можно послать на
-              добычу)
-            </div>
-            <br />
-            <Table columns={columnsHeroes} data={data} />
+    <div className="flex justify-center">
+      <div className="flex-col">
+        <div className="pt-5">
+          <div className="flex justify-center">
+            Лимиты на ресурсы (сколько максимум рабочих можно послать на добычу)
           </div>
+          <br />
+          <Table columns={columnsHeroes} data={data} />
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
