@@ -112,7 +112,7 @@ export const unitsData: UnitData[] = [
       // },
       {
         id: 101,
-        name: 'Конный Рыцарь N',
+        name: 'Конный Рыцарь',
         horse: true,
         bow: false,
         weapon: 0,
@@ -170,7 +170,7 @@ export const unitsData: UnitData[] = [
       // },
       {
         id: 102,
-        name: 'Конный Мечник N',
+        name: 'Конный Мечник',
         horse: true,
         bow: false,
         weapon: 0,
@@ -257,7 +257,7 @@ export const unitsData: UnitData[] = [
       // },
       {
         id: 110,
-        name: 'Мечник N',
+        name: 'Мечник',
         horse: false,
         bow: false,
         weapon: 0,
@@ -315,7 +315,7 @@ export const unitsData: UnitData[] = [
       // },
       {
         id: 111,
-        name: 'Горец N',
+        name: 'Горец',
         horse: false,
         bow: false,
         weapon: 0,
@@ -373,7 +373,7 @@ export const unitsData: UnitData[] = [
       // },
       {
         id: 112,
-        name: 'Пехотинец N',
+        name: 'Пехотинец',
         horse: false,
         bow: false,
         weapon: 0,
@@ -382,7 +382,7 @@ export const unitsData: UnitData[] = [
         health: 300,
         morality: 34,
         size: 2,
-        price: 6,
+        price: 10,
         attackHorseman: 1,
         attackSwordsman: 1,
         attackSpearman: 1.2,
@@ -431,7 +431,7 @@ export const unitsData: UnitData[] = [
       // },
       {
         id: 114,
-        name: 'Варвар N',
+        name: 'Варвар',
         horse: false,
         bow: false,
         weapon: 0,
@@ -513,7 +513,7 @@ export const unitsData: UnitData[] = [
       // },
       {
         id: 104,
-        name: 'Копейщик N',
+        name: 'Копейщик',
         horse: false,
         bow: false,
         weapon: 1,
@@ -571,7 +571,7 @@ export const unitsData: UnitData[] = [
       // },
       {
         id: 115,
-        name: 'Стражник N',
+        name: 'Стражник',
         horse: false,
         bow: false,
         weapon: 1,
@@ -622,15 +622,15 @@ export const unitsData: UnitData[] = [
       //   skins: 4,
       //   horses: 0,
       //   // В поле price указана разовая покупка (150), а не жалование.
-      //   // Для Арены выставлена балансная цена 60 (чуть выше Безупречного N за 54 из-за морали 80).
+      //   // Для Арены выставлена балансная цена 60 (чуть выше Безупречного за 54 из-за морали 80).
       //   arenaPrice: 60,
       //   isNew: false,
       //   isMercenary: true,
       //   isFortification: false,
       // },
       {
-        id: 116, // Исправлен дубль id: 110 (конфликтовал с Мечником N)
-        name: 'Безупречный N',
+        id: 116, // Исправлен дубль id: 110 (конфликтовал с Мечником)
+        name: 'Безупречный',
         horse: false,
         bow: false,
         weapon: 1,
@@ -688,7 +688,7 @@ export const unitsData: UnitData[] = [
       // },
       {
         id: 107,
-        name: 'Одичалый N',
+        name: 'Одичалый',
         horse: false,
         bow: false,
         weapon: 1,
@@ -746,7 +746,7 @@ export const unitsData: UnitData[] = [
       // },
       {
         id: 109,
-        name: 'Ополченец N',
+        name: 'Ополченец',
         horse: false,
         bow: false,
         weapon: 1,
@@ -804,7 +804,7 @@ export const unitsData: UnitData[] = [
       // },
       {
         id: 106,
-        name: 'Лучник N',
+        name: 'Лучник',
         horse: false,
         bow: true,
         weapon: 0,
@@ -862,7 +862,7 @@ export const unitsData: UnitData[] = [
       // },
       {
         id: 113,
-        name: 'Арбалетчик N',
+        name: 'Арбалетчик',
         horse: false,
         bow: true,
         weapon: 0,
