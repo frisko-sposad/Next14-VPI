@@ -1,6 +1,7 @@
 'use client';
 import Table from '@/components/Table/Table';
 import { fortificationData } from '@/public/database/fortification-data';
+import Link from 'next/link';
 import { useMemo } from 'react';
 
 const StatsTable = () => {
@@ -114,6 +115,18 @@ const StatsTable = () => {
 
   return (
     <>
+      {' '}
+      <nav className="flex justify-center gap-2 pt-4">
+        <Link
+          href="/stats_fortifications_mb"
+          className="px-4 py-1.5 rounded-full text-sm border border-gray-300 text-gray-600"
+        >
+          Мобильная версия
+        </Link>
+        <span className="px-4 py-1.5 rounded-full text-sm bg-gray-900 text-white">
+          Таблица
+        </span>
+      </nav>
       <div className="flex justify-center">
         <div className="flex-col">
           <div className="pt-5">
