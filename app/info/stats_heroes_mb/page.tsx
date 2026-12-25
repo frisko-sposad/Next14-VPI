@@ -10,7 +10,7 @@ const StatsMobilePage = () => (
         Мобильная версия
       </span>
       <Link
-        href="/stats_heroes"
+        href="/info/stats_heroes"
         className="px-4 py-1.5 rounded-full text-sm border border-gray-300 text-gray-600"
       >
         Таблица

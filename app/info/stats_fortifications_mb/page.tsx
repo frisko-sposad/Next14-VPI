@@ -10,7 +10,7 @@ const FortificationMobilePage = () => (
         Мобильная версия
       </span>
       <Link
-        href="/stats_fortifications"
+        href="/info/stats_fortifications"
         className="px-4 py-1.5 rounded-full text-sm border border-gray-300 text-gray-600"
       >
         Таблица
