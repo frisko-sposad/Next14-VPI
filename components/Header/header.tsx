@@ -24,8 +24,9 @@ const INFO_ITEMS = [
   { href: '/stats_feods_limits', label: 'Феоды' },
   { href: '/info/stats_fortifications', label: 'Стены' },
   { href: '/info/stats_heroes_mb', label: 'Персонажи' },
-  { href: '/price_units', label: 'Цены юнитов' },
-  { href: '/stats_units', label: 'Параметры юнитов' },
+  { href: '/info/price_units', label: 'Цены юнитов' },
+  { href: '/info/stats_units', label: 'Параметры юнитов' },
+  { href: '/info/stats_units_mb', label: 'Параметры юнитов mb' },
 ];
 
 const Header = () => {

@@ -6,6 +6,7 @@ import {
   squadUnitOld,
 } from '@/public/database/units-data';
 import Table from '@/components/Table/Table';
+import Link from 'next/link';
 
 /**
  * Страница «Цены юнитов» с добавленным столбцом «Оценка солдата» для режима Арены.
@@ -74,6 +75,23 @@ const StatsTable = () => {
 
   return (
     <>
+      <nav className="flex justify-center gap-2 pt-4">
+        <Link
+          href="/info/stats_units"
+          className="px-4 py-1.5 rounded-full text-sm border border-gray-300 text-gray-600"
+        >
+          Таблица параметры
+        </Link>
+        <span className="px-4 py-1.5 rounded-full text-sm bg-gray-900 text-white">
+          Таблица цены
+        </span>
+        <Link
+          href="/info/stats_units_mb"
+          className="px-4 py-1.5 rounded-full text-sm border border-gray-300 text-gray-600"
+        >
+          Карточки
+        </Link>
+      </nav>
       <div className="flex justify-center">
         <div className="flex-col">
           <div className="pt-5">
