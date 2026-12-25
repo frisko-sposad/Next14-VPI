@@ -107,9 +107,10 @@ const StatsCards = () => {
   return (
     <div className="max-w-md mx-auto px-3 py-4 space-y-4">
       {groups.map((group, gi) => {
-        const key = group.title ?? `flat-${gi}`;
+        const title = group.title;
+        const key = title ?? `flat-${gi}`;
 
-        if (!group.title) {
+        if (!title) {
           return (
             <div key={key} className="space-y-3">
               {group.heroes.map((hero, hi) => (
@@ -119,16 +120,14 @@ const StatsCards = () => {
           );
         }
 
-        const isOpen = openGroups.has(group.title);
+        const isOpen = openGroups.has(title);
         return (
           <section key={key}>
             <button
-              onClick={() => toggleGroup(group.title)}
+              onClick={() => toggleGroup(title)}
               className="w-full flex items-center justify-between px-4 py-2.5 rounded-lg bg-gray-100 active:bg-gray-200"
             >
-              <span className="text-sm font-bold text-gray-900">
-                {group.title}
-              </span>
+              <span className="text-sm font-bold text-gray-900">{title}</span>
               <span className="text-sm text-gray-500">
                 {group.heroes.length} {isOpen ? '−' : '+'}
               </span>
