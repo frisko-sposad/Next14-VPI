@@ -23,8 +23,7 @@ const ADMIN_ITEMS = [
 const INFO_ITEMS = [
   { href: '/stats_feods_limits', label: 'Феоды' },
   { href: '/stats_fortifications', label: 'Стены' },
-  { href: '/stats_heroes', label: 'Персонажи' },
-  { href: '/stats_heroes_new', label: 'Персонажи(mb)' },
+  { href: '/stats_heroes_new', label: 'Персонажи' },
   { href: '/price_units', label: 'Цены юнитов' },
   { href: '/stats_units', label: 'Параметры юнитов' },
 ];
