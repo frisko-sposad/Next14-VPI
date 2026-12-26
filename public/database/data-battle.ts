@@ -445,7 +445,7 @@ export const battleData = [
   },
   {
     battle: true,
-    id: 1205,
+    id: 12051,
     name: 'Источники',
     battle_name: 'Ход 2: Победитель Вили',
     text1: 'Айронвуды х Вили',
