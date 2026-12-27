@@ -2636,9 +2636,9 @@ export const polygonsData = [
       limits: { mines: 300, forest: 100, skins: 340, horses: 30, food: 3000 },
       player: 174815,
       religion: 'Семеро',
-      owner: 'Аллирионы',
+      owner: 'Толанды',
     },
-    color: '#339933',
+    color: '#CC6600',
     latlngs: [
       { lat: 77.814, lng: -1.582 },
       { lat: 77.915, lng: -3.603 },
@@ -2659,9 +2659,9 @@ export const polygonsData = [
       limits: { mines: 0, forest: 0, skins: 150, horses: 10, food: 1500 },
       player: 174815,
       religion: 'Семеро',
-      owner: 'Аллирионы',
+      owner: 'Дальты',
     },
-    color: '#339933',
+    color: '#6600FF',
     latlngs: [
       { lat: 77.117, lng: -10.986 },
       { lat: 77.504, lng: -14.458 },
