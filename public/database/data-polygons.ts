@@ -3011,9 +3011,9 @@ export const polygonsData = [
       limits: { mines: 0, forest: 0, skins: 150, horses: 20, food: 1500 },
       player: 174818,
       religion: 'Семеро',
-      owner: 'Аллирионы',
+      owner: 'Ничейные земли',
     },
-    color: '#339933',
+    color: '#000000',
     latlngs: [
       { lat: 75.431, lng: 9.096 },
       { lat: 75.683, lng: 8.041 },
