@@ -260,7 +260,8 @@ const Map = ({ heroes }: { heroes: Hero[] }) => {
         </FeatureGroup>
         <TileLayer
           noWrap={true}
-          maxZoom={5}
+          maxNativeZoom={5}
+          maxZoom={6}
           minZoom={3}
           attribution="--"
           url="https://frisko-sposad.github.io/Map_Dorn//map/{z}-{x}-{y}.jpg"
